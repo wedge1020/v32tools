@@ -1,0 +1,1008 @@
+diff -ruN '--exclude=.git' orig/DevelopmentTools/Assembler/Main.cpp new/DevelopmentTools/Assembler/Main.cpp
+--- orig/DevelopmentTools/Assembler/Main.cpp	2026-11-28 09:32:09.000000000 -0500
++++ new/DevelopmentTools/Assembler/Main.cpp	2026-11-28 14:41:15.600528258 -0500
+@@ -5,6 +5,7 @@
+     
+     // include infrastructure headers
+     #include "../DevToolsInfrastructure/FilePaths.hpp"
++    #include "../DevToolsInfrastructure/BasePath.hpp"
+     #include "../DevToolsInfrastructure/StringFunctions.hpp"
+     
+     // include project headers
+@@ -20,10 +21,6 @@
+     #include <vector>       // [ C++ STL ] Vectors
+     #include <cstring>      // [ ANSI C ] Strings
+     
+-    // include SDL headers
+-    #define SDL_MAIN_HANDLED
+-    #include "SDL.h"            // [ SDL2 ] Main header
+-    
+     // on Windows include headers for unicode conversion
+     #if defined(__WIN32__) || defined(_WIN32) || defined(_WIN64)
+       #define WINDOWS_OS
+@@ -73,19 +70,10 @@
+ // -----------------------------------------------------------------------------
+ 
+ // use this funcion to get the executable path
+-// in a portable way (can't be done without libraries)
+-string GetProgramFolder()
++// in a portable way (see DevToolsInfrastructure/BasePath.cpp)
++string GetProgramFolder( const char* Argv0 )
+ {
+-    if( SDL_Init( 0 ) )
+-      throw runtime_error( "cannot initialize SDL" );
+-    
+-    char* SDLString = SDL_GetBasePath();
+-    string Result = SDLString;
+-    
+-    SDL_free( SDLString );
+-    SDL_Quit();
+-    
+-    return Result;
++    return GetProgramBasePath( Argv0 );
+ }
+ 
+ 
+@@ -102,7 +90,7 @@
+         // Process command line arguments
+         
+         // capture assembler folder
+-        AssemblerFolder = GetProgramFolder();
++        AssemblerFolder = GetProgramFolder( NumberOfArguments > 0? Arguments[0] : nullptr );
+         
+         // if it is empty, we need at least a dot
+         if( AssemblerFolder == "" || AssemblerFolder == string(1,PathSeparator) )
+diff -ruN '--exclude=.git' orig/DevelopmentTools/CCompiler/Main.cpp new/DevelopmentTools/CCompiler/Main.cpp
+--- orig/DevelopmentTools/CCompiler/Main.cpp	2026-11-28 09:32:09.000000000 -0500
++++ new/DevelopmentTools/CCompiler/Main.cpp	2026-11-28 14:41:15.600676164 -0500
+@@ -5,6 +5,7 @@
+     
+     // include infrastructure headers
+     #include "../DevToolsInfrastructure/FilePaths.hpp"
++    #include "../DevToolsInfrastructure/BasePath.hpp"
+     
+     // include project headers
+     #include "VirconCLexer.hpp"
+@@ -23,10 +24,6 @@
+     #include <stdexcept>        // [ C++ STL ] Exceptions
+     #include <vector>           // [ C++ STL ] Vectors
+     
+-    // include SDL headers
+-    #define SDL_MAIN_HANDLED
+-    #include "SDL.h"            // [ SDL2 ] Main header
+-    
+     // on Windows include headers for unicode conversion
+     #if defined(__WIN32__) || defined(_WIN32) || defined(_WIN64)
+       #define WINDOWS_OS
+@@ -71,19 +68,10 @@
+ // -----------------------------------------------------------------------------
+ 
+ // use this funcion to get the executable path
+-// in a portable way (can't be done without libraries)
+-string GetProgramFolder()
++// in a portable way (see DevToolsInfrastructure/BasePath.cpp)
++string GetProgramFolder( const char* Argv0 )
+ {
+-    if( SDL_Init( 0 ) )
+-      throw runtime_error( "cannot initialize SDL" );
+-    
+-    char* SDLString = SDL_GetBasePath();
+-    string Result = SDLString;
+-    
+-    SDL_free( SDLString );
+-    SDL_Quit();
+-    
+-    return Result;
++    return GetProgramBasePath( Argv0 );
+ }
+ 
+ 
+@@ -100,7 +88,7 @@
+         // Process command line arguments
+         
+         // capture compiler folder
+-        CompilerFolder = GetProgramFolder();
++        CompilerFolder = GetProgramFolder( NumberOfArguments > 0? Arguments[0] : nullptr );
+         
+         // if it is empty, we need at least a dot
+         if( CompilerFolder == "" || CompilerFolder == string(1,PathSeparator) )
+diff -ruN '--exclude=.git' orig/DevelopmentTools/CMakeLists.txt new/DevelopmentTools/CMakeLists.txt
+--- orig/DevelopmentTools/CMakeLists.txt	2026-11-28 09:32:09.000000000 -0500
++++ new/DevelopmentTools/CMakeLists.txt	2026-11-28 14:42:00.178082620 -0500
+@@ -147,9 +147,6 @@
+ # (they tell CMake how to find specific dependencies)
+ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/CMakeModules")
+ 
+-# For these depencencies, find everything they need too
+-find_package(SDL2 REQUIRED)
+-
+ # These are treated as independent (they don't depend on anything else)
+ find_library(PNG_LIBRARY NAMES png REQUIRED)
+ 
+@@ -184,7 +181,6 @@
+ 
+ # Now use the function to show status of all dependencies
+ message(STATUS "System Dependencies:")
+-show_dependency_status("SDL2" SDL2)
+ show_dependency_status("LIBPNG" PNG)
+ 
+ # -----------------------------------------------------
+@@ -193,7 +189,6 @@
+ 
+ # Define folders where compiler should look for includes
+ set(ALL_INCLUDE_DIRS
+-    ${SDL2_INCLUDE_DIR}
+     ${C_COMPILER_DIR}
+     ${ASSEMBLER_DIR}
+     ${PNG_CONVERTER_DIR}
+@@ -218,12 +213,10 @@
+ 
+ # Libraries to link with the C compiler
+ set(C_COMPILER_LIBS
+-    ${SDL2_LIBRARY}
+     ${CMAKE_DL_LIBS})
+ 
+ # Libraries to link with the assembler
+ set(ASSEMBLER_LIBS
+-    ${SDL2_LIBRARY}
+     ${CMAKE_DL_LIBS})
+ 
+ # Libraries to link with the ROM packer
+@@ -238,7 +231,6 @@
+ 
+ # Libraries to link with the WAV converter
+ set(WAV_CONVERTER_LIBS
+-    ${SDL2_LIBRARY}
+     ${CMAKE_DL_LIBS})
+ 
+ # Libraries to link with the Tiled converter
+@@ -302,6 +294,7 @@
+     ${C_COMPILER_DIR}/VirconCLexer.cpp
+     ${C_COMPILER_DIR}/VirconCParser.cpp
+     ${C_COMPILER_DIR}/VirconCPreprocessor.cpp
++    ${INFRASTRUCTURE_DIR}/BasePath.cpp
+     ${INFRASTRUCTURE_DIR}/Definitions.cpp
+     ${INFRASTRUCTURE_DIR}/EnumStringConversions.cpp
+     ${INFRASTRUCTURE_DIR}/FilePaths.cpp
+@@ -320,6 +313,7 @@
+     ${ASSEMBLER_DIR}/VirconASMLexer.cpp
+     ${ASSEMBLER_DIR}/VirconASMParser.cpp
+     ${ASSEMBLER_DIR}/VirconASMPreprocessor.cpp
++    ${INFRASTRUCTURE_DIR}/BasePath.cpp
+     ${INFRASTRUCTURE_DIR}/Definitions.cpp
+     ${INFRASTRUCTURE_DIR}/EnumStringConversions.cpp
+     ${INFRASTRUCTURE_DIR}/FilePaths.cpp
+diff -ruN '--exclude=.git' orig/DevelopmentTools/CMakeModules/FindSDL2.cmake new/DevelopmentTools/CMakeModules/FindSDL2.cmake
+--- orig/DevelopmentTools/CMakeModules/FindSDL2.cmake	2026-11-28 09:32:09.000000000 -0500
++++ new/DevelopmentTools/CMakeModules/FindSDL2.cmake	1969-12-31 19:00:00.000000000 -0500
+@@ -1,164 +0,0 @@
+-# Locate SDL2 library
+-# This module defines
+-# SDL2_LIBRARY, the name of the library to link against
+-# SDL2_FOUND, if false, do not try to link to SDL2
+-# SDL2_INCLUDE_DIR, where to find SDL.h
+-#
+-# This module responds to the the flag:
+-# SDL2_BUILDING_LIBRARY
+-# If this is defined, then no SDL2main will be linked in because
+-# only applications need main().
+-# Otherwise, it is assumed you are building an application and this
+-# module will attempt to locate and set the the proper link flags
+-# as part of the returned SDL2_LIBRARY variable.
+-#
+-# Don't forget to include SDLmain.h and SDLmain.m your project for the
+-# OS X framework based version. (Other versions link to -lSDL2main which
+-# this module will try to find on your behalf.) Also for OS X, this
+-# module will automatically add the -framework Cocoa on your behalf.
+-#
+-#
+-# Additional Note: If you see an empty SDL2_LIBRARY_TEMP in your configuration
+-# and no SDL2_LIBRARY, it means CMake did not find your SDL2 library
+-# (SDL2.dll, libsdl2.so, SDL2.framework, etc).
+-# Set SDL2_LIBRARY_TEMP to point to your SDL2 library, and configure again.
+-# Similarly, if you see an empty SDL2MAIN_LIBRARY, you should set this value
+-# as appropriate. These values are used to generate the final SDL2_LIBRARY
+-# variable, but when these values are unset, SDL2_LIBRARY does not get created.
+-#
+-#
+-# $SDL2DIR is an environment variable that would
+-# correspond to the ./configure --prefix=$SDL2DIR
+-# used in building SDL2.
+-# l.e.galup  9-20-02
+-#
+-# Modified by Eric Wing.
+-# Added code to assist with automated building by using environmental variables
+-# and providing a more controlled/consistent search behavior.
+-# Added new modifications to recognize OS X frameworks and
+-# additional Unix paths (FreeBSD, etc).
+-# Also corrected the header search path to follow "proper" SDL guidelines.
+-# Added a search for SDL2main which is needed by some platforms.
+-# Added a search for threads which is needed by some platforms.
+-# Added needed compile switches for MinGW.
+-#
+-# On OSX, this will prefer the Framework version (if found) over others.
+-# People will have to manually change the cache values of
+-# SDL2_LIBRARY to override this selection or set the CMake environment
+-# CMAKE_INCLUDE_PATH to modify the search paths.
+-#
+-# Note that the header path has changed from SDL2/SDL.h to just SDL.h
+-# This needed to change because "proper" SDL convention
+-# is #include "SDL.h", not <SDL2/SDL.h>. This is done for portability
+-# reasons because not all systems place things in SDL2/ (see FreeBSD).
+-
+-#=============================================================================
+-# Copyright 2003-2009 Kitware, Inc.
+-#
+-# Distributed under the OSI-approved BSD License (the "License");
+-# see accompanying file Copyright.txt for details.
+-#
+-# This software is distributed WITHOUT ANY WARRANTY; without even the
+-# implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+-# See the License for more information.
+-#=============================================================================
+-# (To distribute this file outside of CMake, substitute the full
+-#  License text for the above reference.)
+-
+-SET(SDL2_SEARCH_PATHS
+-	~/Library/Frameworks
+-	/Library/Frameworks
+-	/usr/local
+-	/usr
+-	/usr/${TOOLCHAIN_PREFIX}
+-	/sw # Fink
+-	/opt/local # DarwinPorts
+-	/opt/csw # Blastwave
+-	/opt
+-)
+-
+-FIND_PATH(SDL2_INCLUDE_DIR SDL.h
+-	HINTS
+-	$ENV{SDL2DIR}
+-	PATH_SUFFIXES include/SDL2 include
+-	PATHS ${SDL2_SEARCH_PATHS}
+-)
+-
+-FIND_LIBRARY(SDL2_LIBRARY_TEMP
+-	NAMES SDL2
+-	HINTS
+-	$ENV{SDL2DIR}
+-	PATH_SUFFIXES lib64 lib
+-	PATHS ${SDL2_SEARCH_PATHS}
+-)
+-
+-IF(NOT SDL2_BUILDING_LIBRARY)
+-	IF(NOT ${SDL2_INCLUDE_DIR} MATCHES ".framework")
+-		# Non-OS X framework versions expect you to also dynamically link to
+-		# SDL2main. This is mainly for Windows and OS X. Other (Unix) platforms
+-		# seem to provide SDL2main for compatibility even though they don't
+-		# necessarily need it.
+-		FIND_LIBRARY(SDL2MAIN_LIBRARY
+-			NAMES SDL2main
+-			HINTS
+-			$ENV{SDL2DIR}
+-			PATH_SUFFIXES lib64 lib
+-			PATHS ${SDL2_SEARCH_PATHS}
+-		)
+-	ENDIF(NOT ${SDL2_INCLUDE_DIR} MATCHES ".framework")
+-ENDIF(NOT SDL2_BUILDING_LIBRARY)
+-
+-# SDL2 may require threads on your system.
+-# The Apple build may not need an explicit flag because one of the
+-# frameworks may already provide it.
+-# But for non-OSX systems, I will use the CMake Threads package.
+-IF(NOT APPLE)
+-	FIND_PACKAGE(Threads)
+-ENDIF(NOT APPLE)
+-
+-# MinGW needs an additional library, mwindows
+-# It's total link flags should look like -lmingw32 -lSDL2main -lSDL2 -lmwindows
+-# (Actually on second look, I think it only needs one of the m* libraries.)
+-IF(MINGW)
+-	SET(MINGW32_LIBRARY mingw32 CACHE STRING "mwindows for MinGW")
+-ENDIF(MINGW)
+-
+-IF(SDL2_LIBRARY_TEMP)
+-	# For SDL2main
+-	IF(NOT SDL2_BUILDING_LIBRARY)
+-		IF(SDL2MAIN_LIBRARY)
+-			SET(SDL2_LIBRARY_TEMP ${SDL2MAIN_LIBRARY} ${SDL2_LIBRARY_TEMP})
+-		ENDIF(SDL2MAIN_LIBRARY)
+-	ENDIF(NOT SDL2_BUILDING_LIBRARY)
+-
+-	# For OS X, SDL2 uses Cocoa as a backend so it must link to Cocoa.
+-	# CMake doesn't display the -framework Cocoa string in the UI even
+-	# though it actually is there if I modify a pre-used variable.
+-	# I think it has something to do with the CACHE STRING.
+-	# So I use a temporary variable until the end so I can set the
+-	# "real" variable in one-shot.
+-	IF(APPLE)
+-		SET(SDL2_LIBRARY_TEMP ${SDL2_LIBRARY_TEMP} "-framework Cocoa")
+-	ENDIF(APPLE)
+-
+-	# For threads, as mentioned Apple doesn't need this.
+-	# In fact, there seems to be a problem if I used the Threads package
+-	# and try using this line, so I'm just skipping it entirely for OS X.
+-	IF(NOT APPLE)
+-		SET(SDL2_LIBRARY_TEMP ${SDL2_LIBRARY_TEMP} ${CMAKE_THREAD_LIBS_INIT})
+-	ENDIF(NOT APPLE)
+-
+-	# For MinGW library
+-	IF(MINGW)
+-		SET(SDL2_LIBRARY_TEMP ${MINGW32_LIBRARY} ${SDL2_LIBRARY_TEMP})
+-	ENDIF(MINGW)
+-
+-	# Set the final string here so the GUI reflects the final state.
+-	SET(SDL2_LIBRARY ${SDL2_LIBRARY_TEMP} CACHE STRING "Where the SDL2 Library can be found")
+-	# Set the temp variable to INTERNAL so it is not seen in the CMake GUI
+-	SET(SDL2_LIBRARY_TEMP "${SDL2_LIBRARY_TEMP}" CACHE INTERNAL "")
+-ENDIF(SDL2_LIBRARY_TEMP)
+-
+-INCLUDE(FindPackageHandleStandardArgs)
+-
+-FIND_PACKAGE_HANDLE_STANDARD_ARGS(SDL2 REQUIRED_VARS SDL2_LIBRARY SDL2_INCLUDE_DIR)
+diff -ruN '--exclude=.git' orig/DevelopmentTools/DevToolsInfrastructure/BasePath.cpp new/DevelopmentTools/DevToolsInfrastructure/BasePath.cpp
+--- orig/DevelopmentTools/DevToolsInfrastructure/BasePath.cpp	1969-12-31 19:00:00.000000000 -0500
++++ new/DevelopmentTools/DevToolsInfrastructure/BasePath.cpp	2026-11-28 14:42:00.184469771 -0500
+@@ -0,0 +1,258 @@
++// *****************************************************************************
++    // include infrastructure headers
++    #include "BasePath.hpp"
++    #include "FilePaths.hpp"
++    
++    // include C/C++ headers
++    #include <string>           // [ C++ STL ] Strings
++    #include <vector>           // [ C++ STL ] Vectors
++    #include <cstdlib>          // [ ANSI C ] General utilities
++    #include <cstdint>          // [ ANSI C ] Standard integer types
++    #include <cstring>          // [ ANSI C ] Strings
++    
++    // platform specific headers
++    #if defined(WINDOWS_OS)
++      #include <windows.h>      // [ WINDOWS ] Main header
++    #elif defined(__APPLE__)
++      #include <mach-o/dyld.h>  // [ MACOS ] _NSGetExecutablePath
++      #include <limits.h>       // [ POSIX ] PATH_MAX
++    #else
++      #include <unistd.h>       // [ POSIX ] readlink, getcwd
++      #include <limits.h>       // [ POSIX ] PATH_MAX
++      #if defined(__FreeBSD__) || defined(__NetBSD__) || defined(__DragonFly__)
++        #include <sys/types.h>  // [ BSD ] Types
++        #include <sys/param.h>  // [ BSD ] Parameters
++        #include <sys/sysctl.h> // [ BSD ] sysctl
++      #endif
++    #endif
++    
++    #ifndef PATH_MAX
++      #define PATH_MAX 4096
++    #endif
++    
++    using namespace std;
++// *****************************************************************************
++
++
++// =============================================================================
++//      AUXILIARY FUNCTIONS
++// =============================================================================
++
++
++static bool IsSeparator( char c )
++{
++    #if defined(WINDOWS_OS)
++      return c == '\\' || c == '/';
++    #else
++      return c == '/';
++    #endif
++}
++
++// -----------------------------------------------------------------------------
++
++// keeps the folder part of a file path, including the final separator
++static string FolderOfPath( const string& FilePath )
++{
++    for( size_t i = FilePath.size(); i > 0; i-- )
++      if( IsSeparator( FilePath[i-1] ) )
++        return FilePath.substr( 0, i );
++    
++    return "";
++}
++
++// -----------------------------------------------------------------------------
++
++#if !defined(WINDOWS_OS)
++
++// tries to turn a path into an absolute, canonical one
++static string Canonical( const string& Path )
++{
++    char Buffer[ PATH_MAX + 1 ];
++    
++    if( !realpath( Path.c_str(), Buffer ) )
++      return "";
++    
++    return Buffer;
++}
++
++#endif
++
++// -----------------------------------------------------------------------------
++
++// asks the operating system for the full path of the executable
++static string GetExecutablePathFromOS()
++{
++    #if defined(WINDOWS_OS)
++    
++      vector< wchar_t > Buffer( 1024 );
++      
++      while( true )
++      {
++          DWORD Length = GetModuleFileNameW( nullptr, &Buffer[0], (DWORD)Buffer.size() );
++          
++          if( Length == 0 )
++            return "";
++          
++          // buffer was big enough
++          if( Length < Buffer.size() )
++            return ToUTF8( wstring( &Buffer[0], Length ) );
++          
++          // truncated: retry with a bigger buffer
++          if( Buffer.size() > 65536 )
++            return "";
++          
++          Buffer.resize( Buffer.size() * 2 );
++      }
++    
++    #elif defined(__APPLE__)
++    
++      uint32_t Size = 0;
++      _NSGetExecutablePath( nullptr, &Size );        // gets the needed size
++      
++      vector< char > Buffer( Size + 1 );
++      
++      if( _NSGetExecutablePath( &Buffer[0], &Size ) != 0 )
++        return "";
++      
++      string Result = Canonical( &Buffer[0] );
++      return Result.empty()? string( &Buffer[0] ) : Result;
++    
++    #elif defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__)
++    
++      #if defined(__NetBSD__)
++        int MIB[4] = { CTL_KERN, KERN_PROC_ARGS, -1, KERN_PROC_PATHNAME };
++      #else
++        int MIB[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1 };
++      #endif
++      
++      char Buffer[ PATH_MAX + 1 ];
++      size_t Size = PATH_MAX;
++      
++      if( sysctl( MIB, 4, Buffer, &Size, nullptr, 0 ) == 0 && Size > 0 && Buffer[0] == '/' )
++      {
++          Buffer[ PATH_MAX ] = 0;
++          return Buffer;
++      }
++      
++      // try the usual procfs links as a second option
++      const char* Links[] = { "/proc/curproc/file", "/proc/self/path/a.out", nullptr };
++      
++      for( int i = 0; Links[i]; i++ )
++      {
++          ssize_t Length = readlink( Links[i], Buffer, PATH_MAX );
++          
++          if( Length > 0 && Buffer[0] == '/' )
++            return string( Buffer, Length );
++      }
++      
++      return "";
++    
++    #else
++    
++      // Linux (and other systems with procfs)
++      const char* Links[] = { "/proc/self/exe", "/proc/curproc/exe", "/proc/curproc/file", "/proc/self/path/a.out", nullptr };
++      char Buffer[ PATH_MAX + 1 ];
++      
++      for( int i = 0; Links[i]; i++ )
++      {
++          ssize_t Length = readlink( Links[i], Buffer, PATH_MAX );
++          
++          if( Length > 0 && Buffer[0] == '/' )
++            return string( Buffer, Length );
++      }
++      
++      return "";
++    
++    #endif
++}
++
++// -----------------------------------------------------------------------------
++
++// last resort methods, based on argv[0] or the current directory
++static string GetFolderFromFallbacks( const char* Argv0 )
++{
++    #if !defined(WINDOWS_OS)
++    
++      if( Argv0 && Argv0[0] )
++      {
++          string Argument = Argv0;
++          
++          // when there is a path component, resolve it directly
++          if( Argument.find('/') != string::npos )
++          {
++              string Resolved = Canonical( Argument );
++              
++              if( !Resolved.empty() )
++                return FolderOfPath( Resolved );
++          }
++          
++          // otherwise the program was found through PATH: search it
++          else if( const char* PathVariable = getenv( "PATH" ) )
++          {
++              string Paths = PathVariable;
++              size_t Start = 0;
++              
++              while( Start <= Paths.size() )
++              {
++                  size_t End = Paths.find( ':', Start );
++                  if( End == string::npos ) End = Paths.size();
++                  
++                  string Folder = Paths.substr( Start, End - Start );
++                  if( Folder.empty() ) Folder = ".";
++                  
++                  string Candidate = Folder + "/" + Argument;
++                  
++                  if( access( Candidate.c_str(), X_OK ) == 0 )
++                  {
++                      string Resolved = Canonical( Candidate );
++                      
++                      if( !Resolved.empty() )
++                        return FolderOfPath( Resolved );
++                  }
++                  
++                  Start = End + 1;
++              }
++          }
++      }
++      
++      // finally, assume the program is in the current directory
++      char Buffer[ PATH_MAX + 1 ];
++      
++      if( getcwd( Buffer, PATH_MAX ) )
++      {
++          string Result = Buffer;
++          if( Result.empty() || Result.back() != '/' ) Result += '/';
++          return Result;
++      }
++    
++    #else
++    
++      // on Windows, take the folder from argv[0] if it has one
++      if( Argv0 && Argv0[0] )
++        return FolderOfPath( Argv0 );
++    
++    #endif
++    
++    return "";
++}
++
++
++// =============================================================================
++//      PUBLIC FUNCTION
++// =============================================================================
++
++
++string GetProgramBasePath( const char* Argv0 )
++{
++    string ExecutablePath = GetExecutablePathFromOS();
++    
++    if( !ExecutablePath.empty() )
++    {
++        string Folder = FolderOfPath( ExecutablePath );
++        
++        if( !Folder.empty() )
++          return Folder;
++    }
++    
++    return GetFolderFromFallbacks( Argv0 );
++}
+diff -ruN '--exclude=.git' orig/DevelopmentTools/DevToolsInfrastructure/BasePath.hpp new/DevelopmentTools/DevToolsInfrastructure/BasePath.hpp
+--- orig/DevelopmentTools/DevToolsInfrastructure/BasePath.hpp	1969-12-31 19:00:00.000000000 -0500
++++ new/DevelopmentTools/DevToolsInfrastructure/BasePath.hpp	2026-11-28 14:41:15.554735159 -0500
+@@ -0,0 +1,27 @@
++// *****************************************************************************
++    // start include guard
++    #ifndef BASEPATH_HPP
++    #define BASEPATH_HPP
++    
++    // include C/C++ headers
++    #include <string>           // [ C++ STL ] Strings
++// *****************************************************************************
++
++
++// =============================================================================
++//      PORTABLE DETECTION OF THE PROGRAM FOLDER
++// =============================================================================
++
++
++// Returns the folder that contains the running executable, as an UTF-8
++// path that ends with a path separator (like SDL_GetBasePath did).
++// Optionally pass argv[0]: it is only used as a fallback when the OS
++// can't tell us the executable path. If the folder can't be determined
++// at all, returns an empty string.
++std::string GetProgramBasePath( const char* Argv0 = nullptr );
++
++
++// *****************************************************************************
++    // end include guard
++    #endif
++// *****************************************************************************
+diff -ruN '--exclude=.git' orig/DevelopmentTools/WAV2Vircon/wav2vircon.cpp new/DevelopmentTools/WAV2Vircon/wav2vircon.cpp
+--- orig/DevelopmentTools/WAV2Vircon/wav2vircon.cpp	2026-11-28 09:32:09.000000000 -0500
++++ new/DevelopmentTools/WAV2Vircon/wav2vircon.cpp	2026-11-28 14:42:07.682053126 -0500
+@@ -10,10 +10,9 @@
+     #include <string>           // [ C++ STL ] Strings
+     #include <vector>           // [ C++ STL ] Vectors
+     #include <stdexcept>        // [ C++ STL ] Exceptions
+-    
+-    // include SDL2 headers
+-    #define SDL_MAIN_HANDLED
+-    #include "SDL.h"            // [ SDL2 ] Main header
++    #include <cstring>          // [ ANSI C ] Strings
++    #include <cstdint>          // [ ANSI C ] Standard integer types
++    #include <cstdlib>          // [ ANSI C ] General utilities
+     
+     // on Windows include headers for unicode conversion
+     #if defined(__WIN32__) || defined(_WIN32) || defined(_WIN64)
+@@ -41,6 +40,172 @@
+ // =============================================================================
+ 
+ 
++// Self-contained WAV reader and converter (this tool no longer needs SDL2).
++//
++// Supported input: RIFF/WAVE files with PCM 8-bit unsigned, PCM 16/24/32-bit
++// signed little-endian and IEEE float 32/64-bit samples, either as plain
++// formats or inside WAVE_FORMAT_EXTENSIBLE. Any number of channels is read:
++// mono is duplicated to both channels, stereo is kept as is and, when there
++// are more than 2 channels, only the first two (front left/right) are used.
++// If the sample rate differs from the output rate, samples are resampled
++// with linear interpolation.
++
++namespace
++{
++    struct WAVFormat
++    {
++        int FormatCode = 0;         // 1 = PCM, 3 = IEEE float
++        int Channels = 0;
++        int SampleRate = 0;
++        int BitsPerSample = 0;
++    };
++    
++    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
++    
++    uint32_t ReadLE16( const uint8_t* p ) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8); }
++    
++    uint32_t ReadLE32( const uint8_t* p )
++    {
++        return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
++    }
++    
++    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
++    
++    // converts a float sample to signed 16 bits (same scaling SDL used)
++    int16_t FloatToS16( double Value )
++    {
++        if( !(Value == Value) ) return 0;       // NaN
++        if( Value > 1.0 ) Value = 1.0;
++        if( Value < -1.0 ) Value = -1.0;
++        return (int16_t)(Value * 32767.0);
++    }
++    
++    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
++    
++    // reads one sample (of any supported format) as signed 16 bits
++    int16_t ReadSampleAsS16( const uint8_t* p, const WAVFormat& Format )
++    {
++        if( Format.FormatCode == 3 )
++        {
++            if( Format.BitsPerSample == 32 )
++            {
++                uint32_t Bits = ReadLE32( p );
++                float Value;
++                memcpy( &Value, &Bits, 4 );
++                return FloatToS16( Value );
++            }
++            
++            // 64 bits
++            uint64_t Bits = (uint64_t)ReadLE32( p ) | ((uint64_t)ReadLE32( p + 4 ) << 32);
++            double Value;
++            memcpy( &Value, &Bits, 8 );
++            return FloatToS16( Value );
++        }
++        
++        switch( Format.BitsPerSample )
++        {
++            case 8:     // unsigned
++                return (int16_t)( ((int)p[0] - 128) * 256 );
++            
++            case 16:
++                return (int16_t)ReadLE16( p );
++            
++            case 24:    // keep the 16 most significant bits
++                return (int16_t)ReadLE16( p + 1 );
++            
++            default:    // 32
++                return (int16_t)ReadLE16( p + 2 );
++        }
++    }
++    
++    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
++    
++    // parses the RIFF structure, returning the format and the sample data
++    void ParseWAV( const std::vector<uint8_t>& File, WAVFormat& Format, const uint8_t*& Data, size_t& DataBytes )
++    {
++        if( File.size() < 12 || memcmp( &File[0], "RIFF", 4 ) != 0 || memcmp( &File[8], "WAVE", 4 ) != 0 )
++          throw runtime_error( "not a RIFF/WAVE file" );
++        
++        bool FoundFormat = false, FoundData = false;
++        size_t Position = 12;
++        
++        while( Position + 8 <= File.size() )
++        {
++            const uint8_t* Header = &File[ Position ];
++            uint64_t ChunkSize = ReadLE32( Header + 4 );
++            size_t BodyStart = Position + 8;
++            
++            // a chunk can't extend past the end of the file
++            // (this also covers data chunks with unset sizes)
++            if( BodyStart + ChunkSize > File.size() )
++              ChunkSize = File.size() - BodyStart;
++            
++            const uint8_t* Body = &File[0] + BodyStart;
++            
++            if( memcmp( Header, "fmt ", 4 ) == 0 && !FoundFormat )
++            {
++                if( ChunkSize < 16 )
++                  throw runtime_error( "fmt chunk is too small" );
++                
++                Format.FormatCode = (int)ReadLE16( Body );
++                Format.Channels = (int)ReadLE16( Body + 2 );
++                Format.SampleRate = (int)ReadLE32( Body + 4 );
++                Format.BitsPerSample = (int)ReadLE16( Body + 14 );
++                
++                // extensible: the real format is in the subformat GUID
++                if( Format.FormatCode == 0xFFFE )
++                {
++                    static const uint8_t GUIDTail[12] =
++                      { 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71 };
++                    
++                    if( ChunkSize < 40 )
++                      throw runtime_error( "extensible fmt chunk is too small" );
++                    
++                    // standard subformat GUID: {code, 0000-0010-8000-00AA00389B71}
++                    // (4 bytes of format code followed by the fixed 12-byte tail)
++                    if( memcmp( Body + 28, GUIDTail, 12 ) != 0 )
++                      throw runtime_error( "unsupported WAVE_FORMAT_EXTENSIBLE subformat" );
++                    
++                    Format.FormatCode = (int)ReadLE32( Body + 24 );
++                }
++                
++                FoundFormat = true;
++            }
++            else if( memcmp( Header, "data", 4 ) == 0 && !FoundData )
++            {
++                Data = Body;
++                DataBytes = (size_t)ChunkSize;
++                FoundData = true;
++            }
++            
++            if( FoundFormat && FoundData )
++              break;
++            
++            // chunks are padded to an even size
++            Position = BodyStart + (size_t)ChunkSize + (ChunkSize & 1);
++        }
++        
++        if( !FoundFormat ) throw runtime_error( "missing fmt chunk" );
++        if( !FoundData ) throw runtime_error( "missing data chunk" );
++        
++        // check that we support this format
++        bool PCM = (Format.FormatCode == 1) && (Format.BitsPerSample == 8 || Format.BitsPerSample == 16 ||
++                                                Format.BitsPerSample == 24 || Format.BitsPerSample == 32);
++        bool Float = (Format.FormatCode == 3) && (Format.BitsPerSample == 32 || Format.BitsPerSample == 64);
++        
++        if( !PCM && !Float )
++          throw runtime_error( "unsupported sample format" );
++        
++        if( Format.Channels < 1 )
++          throw runtime_error( "invalid channel count" );
++        
++        if( Format.SampleRate < 1 )
++          throw runtime_error( "invalid sample rate" );
++    }
++}
++
++// -----------------------------------------------------------------------------
++
+ // use global variables to communicate the load and save functions
+ int NumberOfSamples;
+ std::vector< uint32_t > RawSamples;
+@@ -49,22 +214,52 @@
+ 
+ void LoadWAV( const char *WAVFilePath, int OutputRate )
+ {
+-	SDL_AudioSpec SourceAudioFormat;
+-	uint8_t *SourceSamples = nullptr;
+-	uint32_t SourceBytes = 0;
+-	
+-	// first check if the file exists
+-	if( !FileExists( WAVFilePath ) )
++    // first check if the file exists
++    if( !FileExists( WAVFilePath ) )
+       throw runtime_error( string("cannot open input file \"") + WAVFilePath + "\"" );
+     
++    // read the whole file
++    std::vector< uint8_t > FileData;
++    {
++        ifstream InputFile;
++        OpenInputFile( InputFile, WAVFilePath, ios_base::in | ios_base::binary );
++        
++        if( !InputFile.good() )
++          throw runtime_error( string("cannot open input file \"") + WAVFilePath + "\"" );
++        
++        InputFile.seekg( 0, ios_base::end );
++        streamoff FileSize = InputFile.tellg();
++        InputFile.seekg( 0, ios_base::beg );
++        
++        if( FileSize > 0 )
++        {
++            FileData.resize( (size_t)FileSize );
++            InputFile.read( (char*)&FileData[0], FileSize );
++            FileData.resize( (size_t)InputFile.gcount() );
++        }
++    }
++    
+     // load audio from the input file
+-    if( !SDL_LoadWAV( WAVFilePath, &SourceAudioFormat, &SourceSamples, &SourceBytes ) )
+-      throw runtime_error( string("failed to load file \"") + WAVFilePath + "\" as a WAV file" );
++    WAVFormat Format;
++    const uint8_t* SourceData = nullptr;
++    size_t SourceBytes = 0;
++    
++    try
++    {
++        ParseWAV( FileData, Format, SourceData, SourceBytes );
++    }
++    catch( const exception& e )
++    {
++        if( VerboseMode )
++          cout << "WAV parsing error: " << e.what() << endl;
++        
++        throw runtime_error( string("failed to load file \"") + WAVFilePath + "\" as a WAV file" );
++    }
+     
+     // for output rate = 0 do not alter the input rate
+     if( OutputRate == 0 )
+     {
+-        OutputRate = SourceAudioFormat.freq;
++        OutputRate = Format.SampleRate;
+         
+         if( VerboseMode )
+           cout << "using input sample rate of " << OutputRate << " Hz" << endl;
+@@ -74,43 +269,65 @@
+     if( VerboseMode )
+       cout << "converting sound to Vircon format" << endl;
+     
+-    // configure SDL for the audio format conversion
+-	SDL_AudioCVT AudioConversionInfo;
+-	
+-    SDL_BuildAudioCVT
+-    (
+-        &AudioConversionInfo,           // output structure to be filled
+-        SourceAudioFormat.format,       // source audio format
+-        SourceAudioFormat.channels,     // source channels
+-        SourceAudioFormat.freq,         // source frequency
+-        AUDIO_S16LSB,                   // destination audio format
+-        2,                              // destination channels
+-        OutputRate                      // destination frequency
+-    );
+-    
+-    // fill the structure's buffer with the source audio
+-	AudioConversionInfo.len = SourceBytes;
+-	AudioConversionInfo.buf = (uint8_t*)malloc( SourceBytes * AudioConversionInfo.len_mult );
+-	memcpy( AudioConversionInfo.buf, SourceSamples, SourceBytes );
+-	
+-    // convert input to Vircon32 format
+-    // (44100Hz, signed 16-bit samples, stereo)
+-    if( SDL_ConvertAudio( &AudioConversionInfo ) != 0 )
+-      throw runtime_error( string("cannot convert audio format: ") + SDL_GetError() );
+-	
+-	// we no longer need the source buffer
+-	SDL_FreeWAV( SourceSamples );
+-    
+-    // detect the number of samples
+-    int ConvertedBytes = AudioConversionInfo.len_cvt;
+-    NumberOfSamples = ConvertedBytes / 4;
++    // step 1: convert every frame to signed 16-bit stereo
++    int BytesPerSample = Format.BitsPerSample / 8;
++    size_t BytesPerFrame = (size_t)BytesPerSample * Format.Channels;
++    size_t SourceFrames = SourceBytes / BytesPerFrame;
++    
++    std::vector< int16_t > Left( SourceFrames ), Right( SourceFrames );
++    
++    for( size_t i = 0; i < SourceFrames; i++ )
++    {
++        const uint8_t* Frame = SourceData + i * BytesPerFrame;
++        
++        Left[i] = ReadSampleAsS16( Frame, Format );
++        
++        // mono is duplicated, for more than 2 channels we only use the first 2
++        Right[i] = (Format.Channels == 1)? Left[i] : ReadSampleAsS16( Frame + BytesPerSample, Format );
++    }
++    
++    // step 2: resample (linear interpolation) if the rate is different
++    uint64_t OutputFrames = SourceFrames;
+     
+-    // store the converted audio samples
++    if( Format.SampleRate != OutputRate )
++      OutputFrames = (uint64_t)SourceFrames * (uint64_t)OutputRate / (uint64_t)Format.SampleRate;
++    
++    if( OutputFrames > 0x3FFFFFFF )
++      throw runtime_error( "cannot convert audio format: output is too large" );
++    
++    NumberOfSamples = (int)OutputFrames;
+     RawSamples.resize( NumberOfSamples );
+-    memcpy( &RawSamples[0], AudioConversionInfo.buf, NumberOfSamples * 4 );
+     
+-    // free used memory
+-    free( AudioConversionInfo.buf );
++    for( uint64_t i = 0; i < OutputFrames; i++ )
++    {
++        int16_t OutLeft, OutRight;
++        
++        if( Format.SampleRate == OutputRate )
++        {
++            OutLeft = Left[i];
++            OutRight = Right[i];
++        }
++        else
++        {
++            // source position = i * SourceRate / OutputRate (exact integer math)
++            uint64_t Numerator = i * (uint64_t)Format.SampleRate;
++            size_t Index = (size_t)(Numerator / (uint64_t)OutputRate);
++            int64_t Remainder = (int64_t)(Numerator % (uint64_t)OutputRate);
++            size_t Next = (Index + 1 < SourceFrames)? Index + 1 : Index;
++            
++            OutLeft  = (int16_t)( Left[Index]  + ((int64_t)(Left[Next]  - Left[Index])  * Remainder) / OutputRate );
++            OutRight = (int16_t)( Right[Index] + ((int64_t)(Right[Next] - Right[Index]) * Remainder) / OutputRate );
++        }
++        
++        // pack as little-endian 16-bit left, then right
++        uint8_t Bytes[4] =
++        {
++            (uint8_t)((uint16_t)OutLeft & 0xFF), (uint8_t)((uint16_t)OutLeft >> 8),
++            (uint8_t)((uint16_t)OutRight & 0xFF), (uint8_t)((uint16_t)OutRight >> 8)
++        };
++        
++        memcpy( &RawSamples[i], Bytes, 4 );
++    }
+ }
+ 
+ // -----------------------------------------------------------------------------
+@@ -298,19 +515,12 @@
+         // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+         // STEP 1: Load the WAV sound
+         
+-        // initialize SDL
+-        if( SDL_Init( SDL_INIT_AUDIO ) != 0 )
+-          throw runtime_error( string("cannot initialize SDL: ") + SDL_GetError() );
+-        
+-        // now we can actually load the wav file
++        // load the wav file
+         if( VerboseMode )
+           cout << "loading input file \"" << InputPath << "\"" << endl;
+         
+         LoadWAV( InputPath.c_str(), OutputRate );
+         
+-        // we are done with SDL
+-        SDL_Quit();
+-        
+         // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+         // STEP 2: Save the VSND file
+         

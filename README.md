@@ -1,8 +1,9 @@
 # v32tools
 
-A meta repository for the Vircon32 community tools. It does not contain the tools' code; it
-**links to them** (as git submodules under `tools/`) and gives you one place to **build, test,
-install and uninstall** any selection of them, on Linux, BSD, macOS and Windows (MSYS2/MinGW),
+A meta repository  for the Vircon32 community tools. It  does not contain
+the tools' code; it **links to  them** (as git submodules under `tools/`)
+and gives  you one place  to **build,  test, install and  uninstall** any
+selection  of  them, on  Linux,  BSD,  macOS and  Windows  (MSYS2/MinGW),
 through either a `Makefile` or `cmake`.
 
 | tool   | what                                              | native build    | needs to build             |
@@ -15,14 +16,15 @@ through either a `Makefile` or `cmake`.
 | v32cxx | C++-subset transpiler (`v32c++`, `v32c`)          | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
 | v32io  | v32io / v32dev libraries, manuals, demos          | Makefile, CMake | (none; demos need DevTools)|
 
-v32as, v32cc, v32cxx, v32io, v32lua, v32opt and v32sim each ship their README, user manual and command
-manual pages in English, Spanish and French
-(`DEST_LANG=en|es|fr` picks the installed language), a `make version` rule that stamps a
-`YYYYMMDD-status` version everywhere it appears, and a `make archive` rule that writes
+v32as,  v32cc,  v32cxx,  v32io,  v32lua,  v32opt  and  v32sim  each  ship
+their  README,  user   manual  and  command  manual   pages  in  English,
+Spanish and  French (`DEST_LANG=en|es|fr` picks the  installed language),
+a   `make  version`   rule  that   stamps  a   `YYYYMMDD-status`  version
+everywhere  it   appears,  and   a  `make   archive`  rule   that  writes
 `../<tool>-project-YYYYMMDD.zip` (the date taken from that version).
 
-The list (and the order tools are processed in) lives in one file, [`tools.list`](tools.list),
-read by both front ends.
+The  list (and  the order  tools  are processed  in) lives  in one  file,
+[`tools.list`](tools.list), read by both front ends.
 
 ## Quick start
 
@@ -47,22 +49,26 @@ cmake --build build --target v32t-install   # per-user
 cmake --install build                       # system-wide  (add --prefix DIR)
 ```
 
-Select tools: `make build TOOLS="v32as v32opt"`, `make v32opt`, `make v32opt-clean`,
-`SKIP=v32io`; CMake: `-DV32T_TOOLS="v32as;v32opt"`, `--target v32opt`, `--target v32opt-clean`.
+Select  tools:   `make  build   TOOLS="v32as  v32opt"`,   `make  v32opt`,
+`make v32opt-clean`,  `SKIP=v32io`; CMake: `-DV32T_TOOLS="v32as;v32opt"`,
+`--target v32opt`, `--target v32opt-clean`.
 
-No compiler is needed to *configure* the meta project; each tool brings its own requirements
-(see [docs/PLATFORMS.md](docs/PLATFORMS.md)). If the host has no `flex`, the vendored
-`deps/flex-2.6.4.tar.gz` is built into `build/deps` automatically (needs `m4`), without touching
-the system.
+No compiler is  needed to *configure* the meta project;  each tool brings
+its own requirements (see [docs/PLATFORMS.md](docs/PLATFORMS.md)). If the
+host has no  `flex`, the vendored `deps/flex-2.6.4.tar.gz`  is built into
+`build/deps` automatically (needs `m4`), without touching the system.
 
 ## Releases
 
-Each tool publishes its own prebuilt zips (Windows, macOS, Linux, Raspberry Pi; OpenBSD and Haiku
-when those builds succeed) from its "Generate Global Binaries" workflow; they all unpack into one
-`Vircon32/v32tools` folder. This repository's `.github/workflows/release-builds.yml` makes a source
-bundle, `v32tools-YYYYMMDD-src.zip`, with v32tools and every tool's sources at the pinned commits, and
-`.github/workflows/ci.yml` builds everything on Linux, macOS and Windows (MSYS2) for every push.
-`make archive` snapshots this repository alone as `../v32tools-project-YYYYMMDD.zip`.
+Each   tool   publishes   its   own  prebuilt   zips   (Windows,   macOS,
+Linux,   Raspberry   Pi;   OpenBSD    and   Haiku   when   those   builds
+succeed)  from   its  "Generate  Global  Binaries"   workflow;  they  all
+unpack   into   one   `Vircon32/v32tools`   folder.   This   repository's
+`.github/workflows/release-builds.yml`    makes    a    source    bundle,
+`v32tools-YYYYMMDD-src.zip`, with  v32tools and  every tool's  sources at
+the pinned  commits, and `.github/workflows/ci.yml` builds  everything on
+Linux, macOS and Windows (MSYS2) for every push. `make archive` snapshots
+this repository alone as `../v32tools-project-YYYYMMDD.zip`.
 
 ## Documentation
 
@@ -72,6 +78,23 @@ bundle, `v32tools-YYYYMMDD-src.zip`, with v32tools and every tool's sources at t
 * [docs/ADDING-A-TOOL.md](docs/ADDING-A-TOOL.md): adding a tool, importing an archive, giving a
   Make-only tool a CMake build later.
 * [docs/DESIGN.md](docs/DESIGN.md): why submodules, how the pieces fit, known issues found in the tools.
+
+## Building the official DevTools without SDL2
+
+The  official  Vircon32  DevTools (`assemble`,  `compile`,  `png2vircon`,
+`wav2vircon`,    `packrom`,   ...)    require    SDL2,   although    only
+`wav2vircon`   really  used   it  (to   read  and   convert  WAV   files;
+the   assembler  and   C   compiler   only  asked   it   for  their   own
+folder).  [patches/devtools-no-sdl2.diff](patches/README.md) removes  the
+dependency, so every tool builds with a C++17 compiler, CMake and libpng:
+
+```sh
+cd ComputerSoftware && patch -p1 < /path/to/v32tools/patches/devtools-no-sdl2.diff
+cmake -S DevelopmentTools -B build && cmake --build build -j8
+```
+
+See [patches/README.md](patches/README.md) for what  changes and what was
+tested.
 
 ## Layout
 
@@ -84,6 +107,7 @@ cmake/                manifest reader + the CMake driver script (v32t-run.cmake)
 scripts/              POSIX sh helpers: v32t-run.sh (the make front end's driver), bootstrap,
                       add-tool, import, flex, doctor
 deps/                 vendored third-party sources (flex 2.6.4 release tarball)
+patches/              devtools-no-sdl2.diff: build the official DevTools without SDL2
 tools/<name>/         the tools (git submodules)
 build/                everything this repository builds itself (ignored by git)
 ```
