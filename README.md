@@ -72,12 +72,18 @@ this repository alone as `../v32tools-project-YYYYMMDD.zip`.
 
 ## Documentation
 
-* [docs/USAGE.md](docs/USAGE.md): every target, variable and option, for both front ends; where each
-  tool installs; per-tool knobs (`DEST_LANG`, `COMPONENTS`, ...).
-* [docs/PLATFORMS.md](docs/PLATFORMS.md): Linux, BSD, macOS, Windows (MSYS2/MinGW) notes and prerequisites.
-* [docs/ADDING-A-TOOL.md](docs/ADDING-A-TOOL.md): adding a tool, importing an archive, giving a
-  Make-only tool a CMake build later.
-* [docs/DESIGN.md](docs/DESIGN.md): why submodules, how the pieces fit, known issues found in the tools.
+* [docs/USAGE.md](docs/USAGE.md): every target,  variable and option, for
+  both front ends; where each tool installs; per-tool knobs (`DEST_LANG`,
+  `COMPONENTS`, ...).
+
+* [docs/PLATFORMS.md](docs/PLATFORMS.md):  Linux,   BSD,  macOS,  Windows
+  (MSYS2/MinGW) notes and prerequisites.
+
+* [docs/ADDING-A-TOOL.md](docs/ADDING-A-TOOL.md):    adding    a    tool,
+  importing an archive, giving a Make-only tool a CMake build later.
+
+* [docs/DESIGN.md](docs/DESIGN.md): why  submodules, how the  pieces fit,
+  known issues found in the tools.
 
 ## Building the official DevTools without SDL2
 
