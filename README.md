@@ -6,21 +6,22 @@ and gives  you one place  to **build,  test, install and  uninstall** any
 selection  of  them, on  Linux,  BSD,  macOS and  Windows  (MSYS2/MinGW),
 through either a `Makefile` or `cmake`.
 
-| tool   | what                                              | native build    | needs to build             |
-|--------|---------------------------------------------------|-----------------|----------------------------|
-| v32as  | assembler + linker                                | Makefile, CMake | cc, flex, bison            |
-| v32opt | assembly optimizer                                | Makefile, CMake | cc                         |
-| v32sim | text debugger / simulator                         | Makefile        | cc, flex, bison, readline  |
-| v32cc  | C compiler + C library                            | Makefile, CMake | cc                         |
-| v32lua | Lua-subset translator                             | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
-| v32cxx | C++-subset transpiler (`v32c++`, `v32c`)          | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
-| v32io  | v32io / v32dev libraries, manuals, demos          | Makefile, CMake | (none; demos need DevTools)|
+| tool   | what                                      | native build    | needs to build             |
+|--------|-------------------------------------------|-----------------|----------------------------|
+| v32as  | assembler + linker                        | Makefile, CMake | cc, flex, bison            |
+| v32opt | assembly optimizer                        | Makefile, CMake | cc                         |
+| v32sim | text debugger / simulator                 | Makefile        | cc, flex, bison, readline  |
+| v32cc  | C compiler + C library                    | Makefile, CMake | cc                         |
+| v32lua | Lua-subset translator                     | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
+| v32cxx | C++-subset transpiler (`v32c++`, `v32c`)  | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
+| v32io  | v32io / v32dev libraries, manuals, demos  | Makefile, CMake | (none; demos need DevTools)|
+| MEDIAtoVIRCON | media converter (images, sounds)   | Makefile, CMake | cc, pkg-config, FFmpeg |
 
-v32as,  v32cc,  v32cxx,  v32io,  v32lua,  v32opt  and  v32sim  each  ship
-their  README,  user   manual  and  command  manual   pages  in  English,
-Spanish and  French (`DEST_LANG=en|es|fr` picks the  installed language),
-a   `make  version`   rule  that   stamps  a   `YYYYMMDD-status`  version
-everywhere  it   appears,  and   a  `make   archive`  rule   that  writes
+MEDIAtoVIRCON,  v32as, v32cc,  v32cxx, v32io,  v32lua, v32opt  and v32sim
+each  ship  their  README,  user  manual  and  command  manual  pages  in
+English,  Spanish and  French (`DEST_LANG=en|es|fr`  picks the  installed
+language),  a  `make  version`   rule  that  stamps  a  `YYYYMMDD-status`
+version  everywhere it  appears, and  a `make  archive` rule  that writes
 `../<tool>-project-YYYYMMDD.zip` (the date taken from that version).
 
 The  list (and  the order  tools  are processed  in) lives  in one  file,
@@ -105,15 +106,15 @@ tested.
 ## Layout
 
 ```
-tools.list            the manifest: tools, build order, host dependencies, git URLs
-Makefile              make front end (GNU make)
-CMakeLists.txt        CMake front end
-cmake/                manifest reader + the CMake driver script (v32t-run.cmake)
-.github/              CI (build every tool) and the source-bundle release workflow
-scripts/              POSIX sh helpers: v32t-run.sh (the make front end's driver), bootstrap,
-                      add-tool, import, flex, doctor
-deps/                 vendored third-party sources (flex 2.6.4 release tarball)
-patches/              devtools-no-sdl2.diff: build the official DevTools without SDL2
-tools/<name>/         the tools (git submodules)
-build/                everything this repository builds itself (ignored by git)
+tools.list     the manifest: tools, build order, host dependencies, git URLs
+Makefile       make front end (GNU make)
+CMakeLists.txt CMake front end
+cmake/         manifest reader + the CMake driver script (v32t-run.cmake)
+.github/       CI (build every tool) and the source-bundle release workflow
+scripts/       POSIX sh helpers: v32t-run.sh (the make front end's driver), bootstrap,
+               add-tool, import, flex, doctor
+deps/          vendored third-party sources (flex 2.6.4 release tarball)
+patches/       devtools-no-sdl2.diff: build the official DevTools without SDL2
+tools/<name>/  the tools (git submodules)
+build/         everything this repository builds itself (ignored by git)
 ```

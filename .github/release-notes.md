@@ -1,4 +1,4 @@
-**v32tools** is one place to build, test, install and uninstall the Vircon32 community tools: the assembler and linker (v32as), the C compiler and C library (v32cc), the C++-subset transpiler (v32cxx), the Lua-subset compiler (v32lua), the assembly optimizer (v32opt), the text debugger/simulator (v32sim) and the v32io/v32dev libraries (v32io). It links to each tool as a git submodule and drives each tool's own build, through either a `Makefile` or CMake, on Linux, BSD, macOS and Windows (MSYS2/MinGW).
+**v32tools** is one place to build, test, install and uninstall the Vircon32 community tools: the assembler and linker (v32as), the C compiler and C library (v32cc), the C++-subset transpiler (v32cxx), the Lua-subset compiler (v32lua), the assembly optimizer (v32opt), the text debugger/simulator (v32sim), the v32io/v32dev libraries (v32io) and the media converter (MEDIAtoVIRCON). It links to each tool as a git submodule and drives each tool's own build, through either a `Makefile` or CMake, on Linux, BSD, macOS and Windows (MSYS2/MinGW).
 
 ## What's in this release
 

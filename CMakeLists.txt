@@ -16,8 +16,13 @@
 # See docs/USAGE.md for the whole list of options.
 cmake_minimum_required(VERSION 3.16)
 
+# version: the VERSION file (YYYYMMDD-status)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" V32T_VERSION LIMIT_COUNT 1)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+string(REGEX REPLACE "^([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9]).*" "\\1.\\2.\\3" V32T_NUMERIC "${V32T_VERSION}")
+
 project(v32tools
-        VERSION 1.0.0
+        VERSION ${V32T_NUMERIC}
         DESCRIPTION "Meta project: build and install the Vircon32 community tools"
         LANGUAGES NONE)
 
@@ -168,7 +173,7 @@ install(CODE "
 " COMPONENT v32tools)
 
 # ---- summary -------------------------------------------------------------------------------
-message(STATUS "v32tools ${PROJECT_VERSION}")
+message(STATUS "v32tools ${V32T_VERSION}")
 message(STATUS "  tools:    ${V32T_SELECTED}")
 message(STATUS "  backend:  ${V32T_BACKEND}   build type: ${V32T_BUILD_TYPE}")
 if(V32T_PREFIX_DEFAULTED)

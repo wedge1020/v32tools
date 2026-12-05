@@ -1,41 +1,50 @@
 # Platform notes
 
-Prerequisites per tool are in the  table in the README; `make doctor` (or
-`cmake --build build --target v32t-doctor`) reports what your host lacks.
+Prerequisites per tool are in the table in the README; `make doctor` (or `cmake --build build
+--target v32t-doctor`) reports what your host lacks.
 
 ## Linux
 
-Install a C  compiler, GNU make, `git`; `bison`; `flex`  (or let v32tools
-build the vendored one, which needs `m4`); GNU readline development files
-for v32sim;  `cmake` ≥  3.16 for  the CMake front  end (the  tools' own
-CMake builds ask for ≥ 3.13).
+Install a C compiler, GNU make, `git`; `bison`; `flex` (or let v32tools build the vendored one, which
+needs `m4`); GNU readline development files for v32sim; `cmake` ≥ 3.16 for the CMake front end
+(the tools' own CMake builds ask for ≥ 3.13).
 
 * Debian/Ubuntu: `sudo apt install build-essential git cmake bison flex m4 libreadline-dev`
 * Fedora: `sudo dnf install gcc make git cmake bison flex m4 readline-devel`
 * Arch: `sudo pacman -S base-devel git cmake bison flex m4 readline`
 
+### MEDIAtoVIRCON's libraries
+
+It also needs `pkg-config` and the development files of FFmpeg (5.1+):
+
+* Debian/Ubuntu: `sudo apt install pkg-config libavformat-dev libavcodec-dev libswscale-dev libswresample-dev libavutil-dev`
+* Fedora: `sudo dnf install pkgconf ffmpeg-free-devel`
+* macOS: `brew install pkgconf ffmpeg`
+* MSYS2: `pacman -S mingw-w64-x86_64-pkgconf mingw-w64-x86_64-ffmpeg`
+* FreeBSD: `pkg install pkgconf ffmpeg`; OpenBSD: `pkg_add ffmpeg`
+* Haiku: `pkgman install ffmpeg6_devel pkgconfig`
+
+Without them, leave it out with `SKIP=MEDIAtoVIRCON`.
+
 ## FreeBSD / OpenBSD / NetBSD
 
-The Makefiles are GNU make: `pkg  install gmake` and run `gmake ...` (the
-front  end uses  `$(MAKE)`, so  nothing else  changes). Install  `bison`,
-`flex` (BSD's  lex is not  flex), `cmake`, `git`, `readline`.  The tools'
-`install -d`/`install -m` usage is portable; man page locations differ by
-system, so prefer `PREFIX=` (e.g. `/usr/local`) and check `MANPATH`.
+The Makefiles are GNU make: `pkg install gmake` and run `gmake ...` (the front end uses `$(MAKE)`, so
+nothing else changes). Install `bison`, `flex` (BSD's lex is not flex), `cmake`, `git`, `readline`.
+The tools' `install -d`/`install -m` usage is portable; man page locations differ by system, so
+prefer `PREFIX=` (e.g. `/usr/local`) and check `MANPATH`.
 
 ## macOS
 
-Xcode command  line tools provide  `cc`, `make` (GNU make  3.81, **old**:
-install  `brew  install make`  and  use  `gmake`), `git`.  `brew  install
-cmake  bison flex  readline`;  Apple's bison  is 2.3,  too  old for  some
-grammars;  put  Homebrew's  first  on the  `PATH`  (`export  PATH="$(brew
---prefix  bison)/bin:$PATH"`).  If  v32sim  cannot  find  readline,  pass
+Xcode command line tools provide `cc`, `make` (GNU make 3.81, **old**: install `brew install make` and
+use `gmake`), `git`. `brew install cmake bison flex readline`; Apple's bison is 2.3, too old for
+some grammars; put Homebrew's first on the `PATH`
+(`export PATH="$(brew --prefix bison)/bin:$PATH"`). If v32sim cannot find readline, pass
 `CFLAGS`/`LDFLAGS`... in the environment as that tool's README describes.
 
 ## Windows
 
-Use **MSYS2** (https://www.msys2.org/)  with the **MinGW-w64** toolchain,
-the same environment the tools themselves document; MSVC is not supported
-by the tools (they need `getopt_long` etc.).
+Use **MSYS2** (https://www.msys2.org/) with the **MinGW-w64** toolchain, the same environment the
+tools themselves document; MSVC is not supported by the tools (they need `getopt_long` etc.).
 
 1. In an MSYS2 *MinGW64* shell:
    `pacman -S git make mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake bison flex m4 mingw-w64-x86_64-readline`

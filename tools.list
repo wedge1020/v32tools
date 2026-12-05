@@ -23,3 +23,4 @@ v32cc     make,cmake  cc               https://github.com/wedge1020/v32cc.git   
 v32lua    make,cmake  cc,flex,bison    https://github.com/wedge1020/v32lua.git   Lua-subset to Vircon32 assembly translator
 v32cxx    make,cmake  cc,flex,bison    https://github.com/wedge1020/v32cxx.git   C++ subset to C transpiler (v32c++ / v32c)
 v32io     make,cmake  -                https://github.com/wedge1020/v32io.git    v32io / v32dev peripheral libraries, manuals, demos
+MEDIAtoVIRCON make,cmake  cc,pkg-config    https://github.com/wedge1020/MEDIAtoVIRCON.git Media converter: images to VTEX, sounds to VSND (FFmpeg)

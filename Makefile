@@ -103,6 +103,7 @@ help:
 #   make import ARCHIVE=v32as-project.zip [TOOL=v32as]   unpack a snapshot into tools/
 #   make flex        build the vendored flex into build/deps (done automatically if needed)
 #   make archive     snapshot of this repository (not the tools) as ../v32tools-project-YYYYMMDD.zip
+#   make version     stamp the VERSION file (VERSION=YYYYMMDD-status to change it)
 #
 # See docs/USAGE.md. CMake users: the same operations are `cmake --build build --target ...`.
 #ENDHELP
@@ -164,10 +165,26 @@ clean:
 	@rm -f *.zip *.patch ../v32tools-project.zip ../v32tools-project-[0-9]*.zip
 
 # `make archive`: a snapshot of THIS repository (not the tools' sources: tools/<name>
-# are submodules with their own `make archive`) as ../v32tools-project-YYYYMMDD.zip.
-# v32tools has no version of its own, so the stamp is today's date (ARCHDATE=... to pick one).
-ARCHDATE ?= $(shell date +%Y%m%d)
+# are submodules with their own `make archive`) as ../v32tools-project-YYYYMMDD.zip,
+# YYYYMMDD being the date part of the version in the VERSION file.
+# `make version` shows it; `make version VERSION=YYYYMMDD-status` (or V=) sets it.
+V32T_VERSION := $(shell head -n 1 VERSION 2>/dev/null)
+ifeq ($(origin VERSION),command line)
+  V32T_VERSION := $(VERSION)
+endif
+ifeq ($(origin V),command line)
+  V32T_VERSION := $(V)
+endif
+unexport VERSION V
+ARCHDATE ?= $(shell echo '$(V32T_VERSION)' | sed 's/^\([0-9]\{8\}\).*/\1/')
 SNAPSHOT := ../v32tools-project-$(ARCHDATE).zip
+
+.PHONY: version
+version:
+	@v='$(V32T_VERSION)'; \
+	case "$$v" in ''|*[!A-Za-z0-9._+-]*) echo "make version: '$$v' is not a valid version" >&2; exit 1 ;; esac; \
+	echo "$$v" >VERSION; echo "v32tools $$v"
+
 .PHONY: archive
 archive:
 	@rm -f *.zip *.patch ../v32tools-project.zip ../v32tools-project-[0-9]*.zip
