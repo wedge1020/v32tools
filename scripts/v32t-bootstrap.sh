@@ -3,18 +3,18 @@
 #
 #  * already a git checkout / non-empty directory  -> left alone
 #  * registered in .gitmodules but not checked out -> git submodule update --init
-#  * otherwise                                     -> git submodule add <url> tools/<name>
+#  * otherwise                                     -> git clone <url> tools/<name>
 #
+# The clones are independent repositories, ignored by v32tools' .gitignore.
 # The URL comes from tools.list; V32T_URL_<name> in the environment overrides it
 # (e.g. a fork, an ssh URL, or a local path while testing).  V32T_BRANCH_<name>
-# picks a branch.  Commit the resulting .gitmodules and gitlinks yourself.
+# picks a branch.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 . "$ROOT/scripts/lib.sh"
 cd "$ROOT"
 
 have git || die "git not found"
-git rev-parse --git-dir >/dev/null 2>&1 || die "$ROOT is not a git repository (git init first)"
 
 tools=${*:-$(manifest_tools)}
 rc=0
@@ -33,8 +33,8 @@ for t in $tools; do
     url=$(eval "printf '%s' \"\${V32T_URL_$t:-}\"")
     [ -n "$url" ] || url=$(manifest_field "$t" 4)
     branch=$(eval "printf '%s' \"\${V32T_BRANCH_$t:-}\"")
-    info "$t: adding submodule $url"
+    info "$t: cloning $url"
     # shellcheck disable=SC2086
-    git submodule add ${branch:+-b "$branch"} "$url" "$dir" || { warn "$t: could not add $url"; rc=1; }
+    git clone --recurse-submodules ${branch:+-b "$branch"} "$url" "$dir" || { warn "$t: could not clone $url"; rc=1; }
 done
 exit $rc

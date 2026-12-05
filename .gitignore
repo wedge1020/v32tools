@@ -10,5 +10,7 @@
 *~
 .*.sw[op]
 
-# tools/<name> are git submodules (or `make import` snapshots); their own
-# .gitignore files keep their build products out of git.
+# tools/<name> are independent git clones (or `make import` snapshots), each with
+# its own history: this repository ignores them.
+/tools/*
+!/tools/.gitkeep

@@ -51,11 +51,13 @@ therefore ignore it: that is by design here; set those in the tool's own invocat
 
 Other commands:
 
-* `make bootstrap [TOOLS=...]`: `git submodule add` for every tool whose directory is empty (uses the
-  URL column of `tools.list`; `V32T_URL_<name>=...` overrides one, `V32T_BRANCH_<name>` picks a branch);
-  initialises submodules that are registered but not checked out; leaves existing directories alone.
-* `make update [TOOLS=...]`: `git submodule update --init --remote --merge`; commit the moved pointers.
-* `make status`: submodule state plus `describe`/branch of each tool.
+* `make bootstrap [TOOLS=...]`: `git clone` every tool whose directory is empty (uses the URL column
+  of `tools.list`; `V32T_URL_<name>=...` overrides one, `V32T_BRANCH_<name>` picks a branch). Existing
+  directories are left alone. `tools/` is ignored by this repository: commit and push inside each tool.
+* `make update [TOOLS=...]`: `git pull --ff-only` in every tool's clone.
+* `make status`: `describe`/branch of each tool.
+* `make clean` / `distclean` also run each tool's own clean, which may delete that tool's `*.zip`,
+  `*.patch` and archives: move any you want to keep first.
 * `make import ARCHIVE=v32as-project.zip [TOOL=v32as] [FORCE=1]`: unpack a snapshot (zip, tar.gz) into
   `tools/<name>/`, for tools you only have as an archive.
 * `make flex` / `make flex-rebuild`: build the vendored flex into `build/deps`.

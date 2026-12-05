@@ -75,7 +75,7 @@ foreach(_t IN LISTS V32T_ALL_TOOLS)           # keep manifest (build) order
     endif()
 endforeach()
 if(V32T_ABSENT)
-    message(WARNING "skipping ${V32T_ABSENT}: tools/<name> is empty (git submodule update --init, or scripts/v32t-bootstrap.sh)")
+    message(WARNING "skipping ${V32T_ABSENT}: tools/<name> is empty (scripts/v32t-bootstrap.sh)")
 endif()
 
 # An install prefix the user did not choose is passed on as "nothing", so each tool

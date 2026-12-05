@@ -97,8 +97,8 @@ help:
 #
 #   make list        tools, state and descriptions
 #   make doctor      check the host for compilers, flex, bison, cmake, ...
-#   make bootstrap   fetch tools/* as git submodules (TOOLS=... for some)
-#   make update      move every submodule to its remote branch tip
+#   make bootstrap   clone the missing tools into tools/ (TOOLS=... for some)
+#   make update      fast-forward every tool's clone from its remote
 #   make status      git state of every tool
 #   make import ARCHIVE=v32as-project.zip [TOOL=v32as]   unpack a snapshot into tools/
 #   make flex        build the vendored flex into build/deps (done automatically if needed)
@@ -121,7 +121,6 @@ doctor:
 	@scripts/v32t-doctor.sh
 
 status:
-	@git submodule status 2>/dev/null || true
 	@for t in $(ALL_TOOLS); do [ -e tools/$$t/.git ] || continue; \
 	    printf '%-8s %s\n' $$t "$$(git -C tools/$$t describe --always --dirty 2>/dev/null) ($$(git -C tools/$$t rev-parse --abbrev-ref HEAD 2>/dev/null))"; done
 
@@ -129,7 +128,13 @@ bootstrap:
 	@scripts/v32t-bootstrap.sh $(if $(filter-out all,$(TOOLS)),$(SEL))
 
 update:
-	git submodule update --init --remote --merge $(foreach t,$(SEL),tools/$(t))
+	@rc=0; for t in $(SEL); do \
+	    if git config -f .gitmodules --get submodule.tools/$$t.url >/dev/null 2>&1; then \
+	        git submodule update --init --remote --merge tools/$$t || rc=1; \
+	    elif [ -e tools/$$t/.git ]; then \
+	        echo "==> $$t"; git -C tools/$$t pull --ff-only || rc=1; \
+	    else echo "$$t: not a git checkout, skipped"; fi; \
+	done; exit $$rc
 
 import:
 	@test -n "$(ARCHIVE)" || { echo "usage: make import ARCHIVE=path/to/v32as-project.zip [TOOL=name] [FORCE=1]"; exit 2; }
@@ -165,7 +170,7 @@ clean:
 	@rm -f *.zip *.patch ../v32tools-project.zip ../v32tools-project-[0-9]*.zip
 
 # `make archive`: a snapshot of THIS repository (not the tools' sources: tools/<name>
-# are submodules with their own `make archive`) as ../v32tools-project-YYYYMMDD.zip,
+# are separate repositories with their own `make archive`) as ../v32tools-project-YYYYMMDD.zip,
 # YYYYMMDD being the date part of the version in the VERSION file.
 # `make version` shows it; `make version VERSION=YYYYMMDD-status` (or V=) sets it.
 V32T_VERSION := $(shell head -n 1 VERSION 2>/dev/null)

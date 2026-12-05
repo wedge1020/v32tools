@@ -123,7 +123,7 @@ endfunction()
 function(v32t_run_tool tool action)
     set(src "${V32T_ROOT}/tools/${tool}")
     if(NOT EXISTS "${src}/Makefile" AND NOT EXISTS "${src}/CMakeLists.txt")
-        message(FATAL_ERROR "tools/${tool} is empty -- fetch it first (git submodule update --init tools/${tool})")
+        message(FATAL_ERROR "tools/${tool} is empty -- fetch it first (scripts/v32t-bootstrap.sh ${tool})")
     endif()
 
     # backend

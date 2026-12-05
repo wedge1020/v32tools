@@ -1,9 +1,8 @@
 name: Build All Tools
 
 # Builds every tool in tools.list through the meta front ends, the way a user
-# would after `make bootstrap`. The tools are git submodules: committed ones
-# are checked out with the repository; if .gitmodules does not list them yet,
-# `make bootstrap` adds them from the URLs in tools.list for this run.
+# would after `make bootstrap`. The tools are cloned by `make bootstrap`
+# from the URLs in tools.list.
 on:
   workflow_dispatch:
   push:
@@ -37,10 +36,8 @@ jobs:
       run:
         shell: ${{ startsWith(matrix.runner, 'windows') && 'msys2 {0}' || 'bash' }}
     steps:
-      - name: Checkout (with submodules)
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Host packages (Linux)
         if: runner.os == 'Linux'
@@ -62,7 +59,7 @@ jobs:
             git make zip unzip bison flex m4
             mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-ffmpeg mingw-w64-ucrt-x86_64-readline mingw-w64-ucrt-x86_64-cmake
 
-      - name: Fetch the tools if they are not submodules yet
+      - name: Fetch the tools
         run: |
           git config --global user.email ci@example.invalid
           git config --global user.name ci

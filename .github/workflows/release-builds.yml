@@ -1,7 +1,7 @@
 name: Source Bundle
 
 # One zip with v32tools AND the sources of every tool at the commits the
-# submodules pin, for people who want everything without git. The tools'
+# tool repositories hold, for people who want everything without git. The tools'
 # binary releases come from each tool's own "Generate Global Binaries"
 # workflow; this one only bundles sources and links to those.
 on:
@@ -36,10 +36,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
 
-      - name: Fetch the tools if they are not submodules yet
+      - name: Fetch the tools
         run: |
           git config --global user.email ci@example.invalid
           git config --global user.name ci

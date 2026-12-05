@@ -1,15 +1,12 @@
 # Design notes
 
-## Why submodules
+## Why independent clones
 
-The tools are independent repositories with their own history, release rhythm and (in several
-cases) their own `make archive`/`cpack` flows. Submodules keep each one a first-class repo, pin the
-exact commit that `v32tools` was tested with (`git submodule status`), and let you work inside
-`tools/<name>` as an ordinary clone (commit, push, branch). `make update` moves the pins.
-The alternatives were rejected: *subtree/vendoring* duplicates history and makes pushing back awkward;
-*`ExternalProject`/`FetchContent` only* would tie fetching to CMake and give the Makefile side nothing.
-Directories populated some other way (`make import`) work identically: the front ends only look at
-`tools/<name>/Makefile` and `CMakeLists.txt`.
+Each tool is its own repository, with its own history, releases and (in some cases) its own
+`make archive`/`cpack` flows. `tools/<name>` is an ordinary clone that `v32tools` ignores, so work in
+a tool never shows up in this repository's `git status`, and nothing is added twice. The price: this
+repository does not record which commit of each tool it was tested with. The source bundle workflow
+lists the commits it packaged.
 
 ## One manifest, two front ends
 

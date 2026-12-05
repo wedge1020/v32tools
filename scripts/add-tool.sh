@@ -2,7 +2,7 @@
 # add-tool.sh NAME URL [BACKENDS [HOSTDEPS [DESCRIPTION...]]]
 #
 # Register a new tool: append it to tools.list (at the END of the build order;
-# move the line if it must build earlier) and add it as a git submodule.
+# move the line if it must build earlier) and clone it into tools/.
 #   BACKENDS  default make        e.g. make,cmake
 #   HOSTDEPS  default cc          e.g. cc,flex,bison  ('-' = none)
 set -eu
