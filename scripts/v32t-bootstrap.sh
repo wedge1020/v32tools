@@ -2,7 +2,7 @@
 # v32t-bootstrap.sh [TOOL...] -- make tools/<name> exist for every tool in tools.list.
 #
 #  * already a git checkout / non-empty directory  -> left alone
-#  * registered in .gitmodules but not checked out -> git submodule update --init
+#  * a real submodule but not checked out          -> git submodule update --init
 #  * otherwise                                     -> git clone <url> tools/<name>
 #
 # The clones are independent repositories, ignored by v32tools' .gitignore.
@@ -25,10 +25,13 @@ for t in $tools; do
         info "$t: present"
         continue
     fi
-    if git config -f .gitmodules --get "submodule.$dir.url" >/dev/null 2>&1; then
+    if is_submodule "$t"; then
         info "$t: initialising submodule"
         git submodule update --init -- "$dir" || rc=1
         continue
+    fi
+    if git config -f .gitmodules --get "submodule.$dir.url" >/dev/null 2>&1; then
+        warn "$t: ignoring a leftover entry in .gitmodules (see docs/USAGE.md)"
     fi
     url=$(eval "printf '%s' \"\${V32T_URL_$t:-}\"")
     [ -n "$url" ] || url=$(manifest_field "$t" 4)

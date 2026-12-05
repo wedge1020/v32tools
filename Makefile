@@ -35,8 +35,10 @@ space := $(empty) $(empty)
 
 # ---- the manifest ------------------------------------------------------------------------
 MANIFEST  := tools.list
-ALL_TOOLS := $(shell awk '!/^[ \t]*(\#|$$)/ { print $$1 }' $(MANIFEST))
-tool_field = $(shell awk -v t='$(1)' '!/^[ \t]*\#/ && $$1 == t { print $$$(2); exit }' $(MANIFEST))
+# a literal "#" for awk inside $(shell): spelled out there, make versions disagree on it
+HASH      := \#
+ALL_TOOLS := $(shell awk '!/^[ \t]*($(HASH)|$$)/ { print $$1 }' $(MANIFEST))
+tool_field = $(shell awk -v t='$(1)' '!/^[ \t]*$(HASH)/ && $$1 == t { print $$$(2); exit }' $(MANIFEST))
 
 $(foreach t,$(ALL_TOOLS),\
   $(eval PRESENT_$(t) := $(if $(or $(wildcard tools/$(t)/Makefile),$(wildcard tools/$(t)/CMakeLists.txt)),yes)))
@@ -129,7 +131,7 @@ bootstrap:
 
 update:
 	@rc=0; for t in $(SEL); do \
-	    if git config -f .gitmodules --get submodule.tools/$$t.url >/dev/null 2>&1; then \
+	    if git ls-files --stage -- tools/$$t 2>/dev/null | grep -q '^160000 '; then \
 	        git submodule update --init --remote --merge tools/$$t || rc=1; \
 	    elif [ -e tools/$$t/.git ]; then \
 	        echo "==> $$t"; git -C tools/$$t pull --ff-only || rc=1; \

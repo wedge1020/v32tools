@@ -35,5 +35,11 @@ tool_present() {
     [ -f "$ROOT/tools/$1/Makefile" ] || [ -f "$ROOT/tools/$1/CMakeLists.txt" ]
 }
 
+# is_submodule NAME: is tools/NAME a real submodule (a gitlink in this repository)?
+# A leftover .gitmodules entry without one does not count.
+is_submodule() {
+    git -C "$ROOT" ls-files --stage -- "tools/$1" 2>/dev/null | grep -q '^160000 '
+}
+
 # have_cc: any C compiler
 have_cc() { have cc || have gcc || have clang || have "${CC:-cc}"; }

@@ -54,6 +54,8 @@ Other commands:
 * `make bootstrap [TOOLS=...]`: `git clone` every tool whose directory is empty (uses the URL column
   of `tools.list`; `V32T_URL_<name>=...` overrides one, `V32T_BRANCH_<name>` picks a branch). Existing
   directories are left alone. `tools/` is ignored by this repository: commit and push inside each tool.
+* A leftover `.gitmodules` entry (a submodule removed by hand) is ignored with a warning; delete it
+  with `git config -f .gitmodules --remove-section submodule.tools/NAME` and commit.
 * `make update [TOOLS=...]`: `git pull --ff-only` in every tool's clone.
 * `make status`: `describe`/branch of each tool.
 * `make clean` / `distclean` also run each tool's own clean, which may delete that tool's `*.zip`,
