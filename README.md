@@ -97,6 +97,19 @@ cmake -S DevelopmentTools -B build && cmake --build build -j8
 See [patches/README.md](patches/README.md) for what  changes and what was
 tested.
 
+## Building the official emulator and DevTools on BSD
+
+The stock ComputerSoftware build only knows Windows, Linux and macOS.
+[patches/bsd/bsd-support.diff](patches/bsd/README.md) adds OpenBSD, FreeBSD and NetBSD
+(DragonFly too, in principle) to the `DesktopEmulator` and `DevelopmentTools` CMake builds. It
+is meant for upstream; the README has the prerequisites, what was tested (OpenBSD first, the
+others only in simulation) and how it combines with the other emulator patches:
+
+```sh
+cd ComputerSoftware && patch -p0 < /path/to/v32tools/patches/bsd/bsd-support.diff
+cmake -S DesktopEmulator -B build-emu && cmake --build build-emu -j4
+```
+
 ## Layout
 
 ```
@@ -108,7 +121,8 @@ cmake/                manifest reader + the CMake driver script (v32t-run.cmake)
 scripts/              POSIX sh helpers: v32t-run.sh (the make front end's driver), bootstrap,
                       add-tool, import, flex, doctor
 deps/                 vendored third-party sources (flex 2.6.4 release tarball)
-patches/              devtools-no-sdl2.diff: build the official DevTools without SDL2
+patches/              devtools-no-sdl2.diff: build the official DevTools without SDL2;
+                      bsd/: OpenBSD / FreeBSD / NetBSD support for the official emulator and DevTools
 tools/<name>/         the tools (git clones, ignored here)
 build/                everything this repository builds itself (ignored by git)
 ```

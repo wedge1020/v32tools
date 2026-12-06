@@ -73,3 +73,8 @@ as before; copy `DevelopmentTools/Data/*` next to them.)
   "bit-identical" claim is checked against the expected bytes, not against an SDL binary.
 - Windows, macOS and BSD code paths in `BasePath.cpp` were written but not compiled or run.
 - `ADPCM`/other WAV compression formats (that SDL could load) are rejected.
+
+## Other patches
+
+- [bsd/](bsd/README.md): OpenBSD, FreeBSD and NetBSD support for the official emulator and DevTools.
+  It applies together with this one in either order (`patch -p0` for that one, `patch -p1` for this).

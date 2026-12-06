@@ -33,6 +33,10 @@ nothing else changes). Install `bison`, `flex` (BSD's lex is not flex), `cmake`,
 The tools' `install -d`/`install -m` usage is portable; man page locations differ by system, so
 prefer `PREFIX=` (e.g. `/usr/local`) and check `MANPATH`.
 
+The official Vircon32 emulator and DevTools (ComputerSoftware) do not build on the BSDs as they
+are: [../patches/bsd/README.md](../patches/bsd/README.md) has the patch, the packages to install
+(`cmake gmake pkgconf sdl2 gtk3 png xdg-utils` or the local spelling) and what has been tested.
+
 ## macOS
 
 Xcode command line tools provide `cc`, `make` (GNU make 3.81, **old**: install `brew install make` and
