@@ -101,8 +101,8 @@ Targets: `v32t-<step>` for all selected tools (`v32t-build` is the default targe
 
 | step         | Makefile backend (tool's own targets)                                   | CMake backend |
 |--------------|--------------------------------------------------------------------------|---------------|
-| `install`    | v32as `~/bin` + `~/man`; v32opt/v32sim/v32lua/v32cxx `~/bin` (v32sim also `~/share/v32sim`); v32cc `~/.local/lib/v32cc` linked from `~/bin`; v32io = `sysinstall`; MEDIAtoVIRCON `~/bin` + `~/man` | `<USER_PREFIX>/bin`, `/share/man`, ... |
-| `sysinstall` | `/usr/local/bin`, `/usr/local/share/man`; v32cc, v32lua, v32cxx, v32io also put headers/libraries/docs under `<prefix>/Vircon32/v32tools/...` | same layout under `PREFIX` |
+| `install`    | v32as `~/bin` + `~/man`; v32opt/v32sim/v32lua/v32cxx `~/bin` (v32sim also `~/share/v32sim`); v32cc `~/.local/lib/v32cc` linked from `~/bin`; v32io = `sysinstall`; MEDIAtoVIRCON `~/bin` + `~/man`; V32BASIC `~/bin` + `~/man`, its run time in `~/share/V32BASIC/lib` | `<USER_PREFIX>/bin`, `/share/man`, ... |
+| `sysinstall` | `/usr/local/bin`, `/usr/local/share/man`; v32cc, v32lua, v32cxx, v32io and V32BASIC also put headers/libraries/docs under `<prefix>/Vircon32/v32tools/...` (V32BASIC: its run time in `include/V32BASIC`) | same layout under `PREFIX` |
 
 The per-user `install` of every tool creates `~/bin` when it does not exist (v32opt, v32lua and
 v32sim skipped instead before their 20261126-dev snapshots).
@@ -111,12 +111,16 @@ v32sim skipped instead before their 20261126-dev snapshots).
 
 * MEDIAtoVIRCON: `ALIASES="PNGtoVTEX WAVtoVSND"` picks the `<FMT>toVTEX` / `<FMT>toVSND` aliases (Makefile backend; `ALIASES=` for none).
 * v32io: `COMPONENTS=v32io|v32dev|both` (system install).
-* every tool: `DEST_LANG=en|es|fr` for the documentation language (`all` too for v32cxx, v32sim and v32io).
+* every tool but V32BASIC: `DEST_LANG=en|es|fr` for the documentation language (`all` too for v32cxx, v32sim and v32io).
   v32as and v32cc install the translated README, user manual and section-1 manual pages under the
   usual names; their other manual pages (sections 3 and 7) and design notes are English only.
   v32sim's `DEST_LANG` picks the installed manual page; its user manual ships in the release zips.
 * v32cc, v32sim: `V32SIM_HOME`, `V32AS`, ... for their test suites; with this layout their defaults
   (`../v32sim`, `../v32as/bin/v32as`) resolve correctly because the tools are siblings under `tools/`.
+* V32BASIC: `V32CC`, `V32AS`, `V32SIM` for its test suite; otherwise it uses the ones on `PATH`, then the
+  builds of its siblings `tools/v32cc`, `tools/v32as` and `tools/v32sim` (both backends). Its `test`
+  only translates the programs to C when one of them (or python3) is missing; its `check` needs them all.
+  `DEST_LANG` does not apply (English only).
 
 ### Staged installs and tools that ignore `PREFIX`/`DESTDIR`
 

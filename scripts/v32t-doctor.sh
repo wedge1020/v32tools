@@ -21,7 +21,7 @@ chk bison   "needed by v32as, v32sim"
 chk flex    "needed by v32as, v32sim; 'make flex' builds the vendored one"
 chk pkg-config "needed by MEDIAtoVIRCON (with FFmpeg development files)"
 chk m4      "needed to build the vendored flex"
-chk python3 "needed by some tools' test suites"
+chk python3 "needed by some tools' test suites (V32BASIC's full suite too)"
 chk unzip   "needed by 'make import' for .zip files"
 echo
 echo "Tools:"

@@ -14,6 +14,7 @@ through either a `Makefile` or `cmake`.
 | v32cc  | C compiler + C library                            | Makefile, CMake | cc                         |
 | v32lua | Lua-subset translator                             | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
 | v32cxx | C++-subset transpiler (`v32c++`, `v32c`)          | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
+| V32BASIC | QBasic-style BASIC to C translator (for v32cc)  | Makefile, CMake | cc                         |
 | v32io  | v32io / v32dev libraries, manuals, demos          | Makefile, CMake | (none; demos need DevTools)|
 | MEDIAtoVIRCON | media converter (images, sounds)     | Makefile, CMake | cc, pkg-config, FFmpeg |
 
@@ -23,6 +24,8 @@ Spanish and  French (`DEST_LANG=en|es|fr` picks the  installed language),
 a   `make  version`   rule  that   stamps  a   `YYYYMMDD-status`  version
 everywhere  it   appears,  and   a  `make   archive`  rule   that  writes
 `../<tool>-project-YYYYMMDD.zip` (the date taken from that version).
+V32BASIC has the same `make version` and `make archive` rules; its README
+and manual page are in English only.
 
 The  list (and  the order  tools  are processed  in) lives  in one  file,
 [`tools.list`](tools.list), read by both front ends.
