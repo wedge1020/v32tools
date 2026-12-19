@@ -1,5 +1,7 @@
 # Platform notes
 
+**English** | [Español](PLATFORMS.es.md) | [Français](PLATFORMS.fr.md) <!-- langlinks -->
+
 Prerequisites per tool are in the table in the README; `make doctor` (or `cmake --build build
 --target v32t-doctor`) reports what your host lacks.
 

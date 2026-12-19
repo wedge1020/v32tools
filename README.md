@@ -1,5 +1,7 @@
 # v32tools
 
+**English** | [Español](README.es.md) | [Français](README.fr.md) <!-- langlinks -->
+
 A meta repository  for the Vircon32 community tools. It  does not contain
 the tools' code; it **fetches  them** (as independent git clones under `tools/`)
 and gives  you one place  to **build,  test, install and  uninstall** any
@@ -19,14 +21,11 @@ through either a `Makefile` or `cmake`.
 | v32io  | v32io / v32dev libraries, manuals, demos          | Makefile, CMake | (none; demos need DevTools)|
 | MEDIAtoVIRCON | media converter (images, sounds)     | Makefile, CMake | cc, pkg-config, FFmpeg |
 
-MEDIAtoVIRCON, v32as, v32cc, v32cxx, v32io, v32lua, v32opt and v32sim each ship
-their  README,  user   manual  and  command  manual   pages  in  English,
-Spanish and  French (`DEST_LANG=en|es|fr` picks the  installed language),
-a   `make  version`   rule  that   stamps  a   `YYYYMMDD-status`  version
-everywhere  it   appears,  and   a  `make   archive`  rule   that  writes
+Every tool ships its README, user manual and command manual pages in English,
+Spanish and French (`DEST_LANG=en|es|fr` picks the installed language),
+a `make version` rule that stamps a `YYYYMMDD-status` version
+everywhere it appears, and a `make archive` rule that writes
 `../<tool>-project-YYYYMMDD.zip` (the date taken from that version).
-V32BASIC and v32cs have the same `make version` and `make archive` rules;
-their READMEs and manual pages are in English only.
 
 The  list (and  the order  tools  are processed  in) lives  in one  file,
 [`tools.list`](tools.list), read by both front ends.
@@ -84,6 +83,11 @@ this repository alone as `../v32tools-project-YYYYMMDD.zip`.
   Make-only tool a CMake build later.
 * [docs/DESIGN.md](docs/DESIGN.md): why independent clones, how the pieces fit, known issues found in the tools.
 
+This README, docs/USAGE.md and docs/PLATFORMS.md are also in Spanish and French (`README.es.md`,
+`README.fr.md`, `docs/*.es.md`, `docs/*.fr.md`); `make i18ncheck` checks that the translations keep
+the English pages' headings and code blocks. ADDING-A-TOOL.md, DESIGN.md and the patches' READMEs are
+English only.
+
 ## Building the official DevTools without SDL2
 
 The  official  Vircon32  DevTools (`assemble`,  `compile`,  `png2vircon`,
@@ -123,7 +127,7 @@ CMakeLists.txt        CMake front end
 cmake/                manifest reader + the CMake driver script (v32t-run.cmake)
 .github/              CI (build every tool) and the source-bundle release workflow
 scripts/              POSIX sh helpers: v32t-run.sh (the make front end's driver), bootstrap,
-                      add-tool, import, flex, doctor
+                      add-tool, import, flex, doctor; v32t-checki18n.py (make i18ncheck)
 deps/                 vendored third-party sources (flex 2.6.4 release tarball)
 patches/              devtools-no-sdl2.diff: build the official DevTools without SDL2;
                       bsd/: OpenBSD / FreeBSD / NetBSD support for the official emulator and DevTools

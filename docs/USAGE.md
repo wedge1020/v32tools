@@ -1,5 +1,7 @@
 # Using v32tools
 
+**English** | [Español](USAGE.es.md) | [Français](USAGE.fr.md) <!-- langlinks -->
+
 Two front ends, same operations. Pick whichever you like per invocation; they can share the
 checked-out tools (but see "Build trees" below).
 
@@ -67,6 +69,8 @@ Other commands:
   `../v32tools-project-YYYYMMDD.zip`, dated today by default. Each tool has its own `make archive`
   (`../<tool>-project-YYYYMMDD.zip`, dated from its version) and `make version VERSION=YYYYMMDD-status`.
 * `make doctor`: which host programs exist; which tool lacks what.
+* `make i18ncheck`: check that the Spanish and French pages of this repository (`README.es.md`,
+  `docs/USAGE.fr.md` ...) keep the English pages' language line, headings and code blocks (needs python3).
 
 ## CMake front end
 
@@ -111,8 +115,8 @@ v32sim skipped instead before their 20261126-dev snapshots).
 
 * MEDIAtoVIRCON: `ALIASES="PNGtoVTEX WAVtoVSND"` picks the `<FMT>toVTEX` / `<FMT>toVSND` aliases (Makefile backend; `ALIASES=` for none).
 * v32io: `COMPONENTS=v32io|v32dev|both` (system install).
-* every tool but V32BASIC and v32cs: `DEST_LANG=en|es|fr` for the documentation language (`all` too for v32cxx, v32sim and v32io).
-  v32as and v32cc install the translated README, user manual and section-1 manual pages under the
+* every tool: `DEST_LANG=en|es|fr` for the documentation language (`all` too for v32cxx, v32sim and v32io).
+  v32as, v32cc, V32BASIC and v32cs install the translated README, user manual and section-1 manual pages under the
   usual names; their other manual pages (sections 3 and 7) and design notes are English only.
   v32sim's `DEST_LANG` picks the installed manual page; its user manual ships in the release zips.
 * v32cc, v32sim: `V32SIM_HOME`, `V32AS`, ... for their test suites; with this layout their defaults
@@ -120,9 +124,7 @@ v32sim skipped instead before their 20261126-dev snapshots).
 * V32BASIC: `V32CC`, `V32AS`, `V32SIM` for its test suite; otherwise it uses the ones on `PATH`, then the
   builds of its siblings `tools/v32cc`, `tools/v32as` and `tools/v32sim` (both backends). Its `test`
   only translates the programs to C when one of them (or python3) is missing; its `check` needs them all.
-  `DEST_LANG` does not apply (English only).
-* v32cs: the same as V32BASIC (`V32CC`, `V32AS`, `V32SIM`, the sibling builds, `test` against `check`;
-  English only). It needs v32cc 20261217-dev or later (`--hosted`, `--long-long=64`).
+* v32cs: the same as V32BASIC (`V32CC`, `V32AS`, `V32SIM`, the sibling builds, `test` against `check`). It needs v32cc 20261217-dev or later (`--hosted`, `--long-long=64`).
 
 ### Staged installs and tools that ignore `PREFIX`/`DESTDIR`
 

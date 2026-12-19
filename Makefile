@@ -106,6 +106,7 @@ help:
 #   make flex        build the vendored flex into build/deps (done automatically if needed)
 #   make archive     snapshot of this repository (not the tools) as ../v32tools-project-YYYYMMDD.zip
 #   make version     stamp the VERSION file (VERSION=YYYYMMDD-status to change it)
+#   make i18ncheck   check the Spanish and French pages of this repository against the English (python3)
 #
 # See docs/USAGE.md. CMake users: the same operations are `cmake --build build --target ...`.
 #ENDHELP
@@ -191,6 +192,13 @@ version:
 	@v='$(V32T_VERSION)'; \
 	case "$$v" in ''|*[!A-Za-z0-9._+-]*) echo "make version: '$$v' is not a valid version" >&2; exit 1 ;; esac; \
 	echo "$$v" >VERSION; echo "v32tools $$v"
+
+# `make i18ncheck`: README.es.md, docs/USAGE.fr.md ... keep the English pages' language line,
+# headings, code blocks and links (scripts/v32t-checki18n.py; the tools check their own)
+PYTHON ?= python3
+.PHONY: i18ncheck
+i18ncheck:
+	@$(PYTHON) -I scripts/v32t-checki18n.py
 
 .PHONY: archive
 archive:
