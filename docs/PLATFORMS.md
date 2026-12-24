@@ -28,6 +28,20 @@ It also needs `pkg-config` and the development files of FFmpeg (5.1+):
 
 Without them, leave it out with `SKIP=MEDIAtoVIRCON`.
 
+### v32emu's SDL3
+
+v32emu needs `pkg-config` and SDL3 (3.2 or later), and v32sim's sources, which are beside it under `tools/`:
+
+* Debian 13, Ubuntu 25.04 and later: `sudo apt install pkg-config libsdl3-dev`
+* Fedora: `sudo dnf install pkgconf SDL3-devel`
+* Arch: `sudo pacman -S pkgconf sdl3`
+* macOS: `brew install pkgconf sdl3`
+* MSYS2 (UCRT64): `pacman -S mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-sdl3`
+* OpenBSD: `pkg_add sdl3`; FreeBSD: `pkg install pkgconf sdl3`
+
+On older systems v32emu's `tools/sdl3-native.sh` makes one from SDL's sources; name it with `SDL3=PREFIX`. Without SDL3 only `v32emu-headless`, its
+test program, is built, and the build says so.
+
 ## FreeBSD / OpenBSD / NetBSD
 
 The Makefiles are GNU make: `pkg install gmake` and run `gmake ...` (the front end uses `$(MAKE)`, so

@@ -13,6 +13,7 @@ through either a `Makefile` or `cmake`.
 | v32as  | assembler + linker                                | Makefile, CMake | cc, flex, bison            |
 | v32opt | assembly optimizer                                | Makefile, CMake | cc                         |
 | v32sim | text debugger / simulator                         | Makefile        | cc, flex, bison, readline  |
+| v32emu | emulator for the desktop; as a web page, with an IDE (`make web ide` in it, see its docs/BUILD.md) | Makefile | cc, pkg-config, SDL3; v32sim's sources beside it |
 | v32cc  | C compiler + C library                            | Makefile, CMake | cc                         |
 | v32lua | Lua-subset translator                             | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
 | v32cxx | C++-subset transpiler (`v32c++`, `v32c`)          | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |

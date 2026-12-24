@@ -12,6 +12,7 @@ Windows (MSYS2/MinGW), mediante un `Makefile` o `cmake`.
 | v32as  | ensamblador + enlazador                           | Makefile, CMake | cc, flex, bison            |
 | v32opt | optimizador de ensamblador                        | Makefile, CMake | cc                         |
 | v32sim | depurador / simulador en modo texto               | Makefile        | cc, flex, bison, readline  |
+| v32emu | emulador para el escritorio; como página web, con un IDE (`make web ide` en él, ver su docs/BUILD.md) | Makefile | cc, pkg-config, SDL3; las fuentes de v32sim al lado |
 | v32cc  | compilador de C + biblioteca de C                 | Makefile, CMake | cc                         |
 | v32lua | traductor de un subconjunto de Lua                | Makefile, CMake | cc (flex, bison para regenerar su analizador sintáctico incluido en el repositorio) |
 | v32cxx | transpilador de un subconjunto de C++ (`v32c++`, `v32c`) | Makefile, CMake | cc (flex, bison para regenerar su analizador sintáctico incluido en el repositorio) |

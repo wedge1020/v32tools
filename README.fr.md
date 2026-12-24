@@ -12,6 +12,7 @@ BSD, macOS et Windows (MSYS2/MinGW), au moyen d'un `Makefile` ou de `cmake`.
 | v32as  | assembleur + éditeur de liens                     | Makefile, CMake | cc, flex, bison            |
 | v32opt | optimiseur d'assembleur                           | Makefile, CMake | cc                         |
 | v32sim | débogueur / simulateur en mode texte              | Makefile        | cc, flex, bison, readline  |
+| v32emu | émulateur pour le bureau ; en page web, avec un IDE (`make web ide` dedans, voir son docs/BUILD.md) | Makefile | cc, pkg-config, SDL3 ; les sources de v32sim à côté |
 | v32cc  | compilateur C + bibliothèque C                    | Makefile, CMake | cc                         |
 | v32lua | traducteur d'un sous-ensemble de Lua              | Makefile, CMake | cc (flex, bison pour régénérer son analyseur syntaxique versionné) |
 | v32cxx | transpileur d'un sous-ensemble de C++ (`v32c++`, `v32c`) | Makefile, CMake | cc (flex, bison pour régénérer son analyseur syntaxique versionné) |

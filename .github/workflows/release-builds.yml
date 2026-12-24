@@ -64,7 +64,7 @@ jobs:
             for t in $(awk '!/^[ \t]*(#|$)/ { print $1 }' tools.list); do
               d=tools/$t
               [ -d "$d" ] || continue
-              v=$(grep -rhoE '^#define[[:space:]]+(V32CC_)?VERSION[[:space:]]+"[^"]+"' "$d/inc" 2>/dev/null | head -n1 | sed 's/.*"\(.*\)"/\1/')
+              v=$(grep -rhoE '^#define[[:space:]]+([A-Z0-9]+_)?VERSION[[:space:]]+"[^"]+"' "$d/inc" "$d/host/version.h" 2>/dev/null | head -n1 | sed 's/.*"\(.*\)"/\1/')
               c=$(git -C "$d" rev-parse --short HEAD 2>/dev/null || echo -)
               echo "| [$t](https://github.com/wedge1020/$t/releases) | ${v:--} | \`$c\` |"
             done

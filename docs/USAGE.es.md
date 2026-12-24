@@ -106,7 +106,7 @@ y `cmake --install` y `v32t-sysinstall` son los del sistema.)
 
 | paso         | backend Makefile (objetivos propios de la herramienta)                  | backend CMake |
 |--------------|--------------------------------------------------------------------------|---------------|
-| `install`    | v32as `~/bin` + `~/man`; v32opt/v32sim/v32lua/v32cxx `~/bin` (v32sim también `~/share/v32sim`); v32cc `~/.local/lib/v32cc` enlazado desde `~/bin`; v32io = `sysinstall`; MEDIAtoVIRCON `~/bin` + `~/man`; V32BASIC `~/bin` + `~/man`, su entorno de ejecución en `~/share/V32BASIC/lib`; v32cs `~/bin` + `~/man`, su entorno de ejecución y su biblioteca de C# en `~/share/v32cs/lib` | `<USER_PREFIX>/bin`, `/share/man`, ... |
+| `install`    | v32as `~/bin` + `~/man`; v32opt/v32sim/v32lua/v32cxx `~/bin` (v32sim también `~/share/v32sim`); v32cc `~/.local/lib/v32cc` enlazado desde `~/bin`; v32io = `sysinstall`; MEDIAtoVIRCON `~/bin` + `~/man`; V32BASIC `~/bin` + `~/man`, su entorno de ejecución en `~/share/V32BASIC/lib`; v32cs `~/bin` + `~/man`, su entorno de ejecución y su biblioteca de C# en `~/share/v32cs/lib`; v32emu `~/bin`, sus datos en `~/.local/lib/v32emu` | `<USER_PREFIX>/bin`, `/share/man`, ... |
 | `sysinstall` | `/usr/local/bin`, `/usr/local/share/man`; v32cc, v32lua, v32cxx, v32io, V32BASIC y v32cs también colocan cabeceras/bibliotecas/documentación en `<prefix>/Vircon32/v32tools/...` (V32BASIC: su entorno de ejecución en `include/V32BASIC`; v32cs: en `include/v32cs`) | la misma estructura bajo `PREFIX` |
 
 El `install` por usuario de cada herramienta crea `~/bin` cuando no existe (antes de sus instantáneas
@@ -126,6 +126,7 @@ El `install` por usuario de cada herramienta crea `~/bin` cuando no existe (ante
   compilaciones de sus hermanas `tools/v32cc`, `tools/v32as` y `tools/v32sim` (con ambos backends). Su `test`
   solo traduce los programas a C cuando falta alguno de ellos (o python3); su `check` los necesita todos.
 * v32cs: lo mismo que V32BASIC (`V32CC`, `V32AS`, `V32SIM`, las compilaciones hermanas, `test` frente a `check`). Necesita v32cc 20261217-dev o posterior (`--hosted`, `--long-long=64`).
+* v32emu: `SDL3=PREFIX` para una SDL3 que pkg-config no encuentra. Su `test` es corto; `V32SIM` es por defecto la herramienta de al lado. La versión web y el IDE son objetivos de su propio Makefile (`make -C tools/v32emu web ide`), cuyos valores por defecto encuentran aquí las demás herramientas; necesitan Emscripten.
 
 ### Instalaciones preparadas y herramientas que ignoran `PREFIX`/`DESTDIR`
 

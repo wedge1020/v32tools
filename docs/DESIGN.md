@@ -41,7 +41,7 @@ snapshots still behave this way:
 3. **v32as: `sysinstall` hard-wired `/usr/local`.** Fixed: `PREFIX` and `DESTDIR` are honoured.
 4. **v32opt/v32lua/v32sim per-user `install` skipped when `~/bin` did not exist.** Fixed: it is created.
 5. v32as and v32cc now have CMake builds (laid out after v32lua's), so `BACKEND=cmake|auto` covers every
-   tool but v32sim, which is Makefile-only.
+   tool but v32sim and v32emu, which are Makefile-only.
 
 ## Release conventions shared by the tools
 

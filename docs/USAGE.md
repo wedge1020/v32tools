@@ -105,7 +105,7 @@ Targets: `v32t-<step>` for all selected tools (`v32t-build` is the default targe
 
 | step         | Makefile backend (tool's own targets)                                   | CMake backend |
 |--------------|--------------------------------------------------------------------------|---------------|
-| `install`    | v32as `~/bin` + `~/man`; v32opt/v32sim/v32lua/v32cxx `~/bin` (v32sim also `~/share/v32sim`); v32cc `~/.local/lib/v32cc` linked from `~/bin`; v32io = `sysinstall`; MEDIAtoVIRCON `~/bin` + `~/man`; V32BASIC `~/bin` + `~/man`, its run time in `~/share/V32BASIC/lib`; v32cs `~/bin` + `~/man`, its run time and C# library in `~/share/v32cs/lib` | `<USER_PREFIX>/bin`, `/share/man`, ... |
+| `install`    | v32as `~/bin` + `~/man`; v32opt/v32sim/v32lua/v32cxx `~/bin` (v32sim also `~/share/v32sim`); v32cc `~/.local/lib/v32cc` linked from `~/bin`; v32io = `sysinstall`; MEDIAtoVIRCON `~/bin` + `~/man`; V32BASIC `~/bin` + `~/man`, its run time in `~/share/V32BASIC/lib`; v32cs `~/bin` + `~/man`, its run time and C# library in `~/share/v32cs/lib`; v32emu `~/bin`, its data in `~/.local/lib/v32emu` | `<USER_PREFIX>/bin`, `/share/man`, ... |
 | `sysinstall` | `/usr/local/bin`, `/usr/local/share/man`; v32cc, v32lua, v32cxx, v32io, V32BASIC and v32cs also put headers/libraries/docs under `<prefix>/Vircon32/v32tools/...` (V32BASIC: its run time in `include/V32BASIC`; v32cs: in `include/v32cs`) | same layout under `PREFIX` |
 
 The per-user `install` of every tool creates `~/bin` when it does not exist (v32opt, v32lua and
@@ -125,6 +125,7 @@ v32sim skipped instead before their 20261126-dev snapshots).
   builds of its siblings `tools/v32cc`, `tools/v32as` and `tools/v32sim` (both backends). Its `test`
   only translates the programs to C when one of them (or python3) is missing; its `check` needs them all.
 * v32cs: the same as V32BASIC (`V32CC`, `V32AS`, `V32SIM`, the sibling builds, `test` against `check`). It needs v32cc 20261217-dev or later (`--hosted`, `--long-long=64`).
+* v32emu: `SDL3=PREFIX` for an SDL3 that pkg-config does not find. Its `test` is a short one; `V32SIM` defaults to its sibling. The web version and the IDE are targets of its own Makefile (`make -C tools/v32emu web ide`), whose defaults find the other tools here; they need Emscripten.
 
 ### Staged installs and tools that ignore `PREFIX`/`DESTDIR`
 

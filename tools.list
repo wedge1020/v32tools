@@ -19,6 +19,7 @@
 v32as     make,cmake  cc,flex,bison    https://github.com/wedge1020/v32as.git    Vircon32 assembler (v32as) and linker (v32asld)
 v32opt    make,cmake  cc               https://github.com/wedge1020/v32opt.git   Assembly optimizer
 v32sim    make        cc,flex,bison    https://github.com/wedge1020/v32sim.git   Text-based debugger, profiler and simulator (needs GNU readline)
+v32emu    make        cc,pkg-config    https://github.com/wedge1020/v32emu.git   Emulator for the desktop (needs SDL3) and the web, with an IDE (needs v32sim beside it)
 v32cc     make,cmake  cc               https://github.com/wedge1020/v32cc.git    C compiler (v32cc) and C library
 v32lua    make,cmake  cc,flex,bison    https://github.com/wedge1020/v32lua.git   Lua-subset to Vircon32 assembly translator
 v32cxx    make,cmake  cc,flex,bison    https://github.com/wedge1020/v32cxx.git   C++ subset to C transpiler (v32c++ / v32c)
