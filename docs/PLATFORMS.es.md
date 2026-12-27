@@ -22,7 +22,7 @@ También necesita `pkg-config` y los archivos de desarrollo de FFmpeg (5.1+):
 * Debian/Ubuntu: `sudo apt install pkg-config libavformat-dev libavcodec-dev libswscale-dev libswresample-dev libavutil-dev`
 * Fedora: `sudo dnf install pkgconf ffmpeg-free-devel`
 * macOS: `brew install pkgconf ffmpeg`
-* MSYS2: `pacman -S mingw-w64-x86_64-pkgconf mingw-w64-x86_64-ffmpeg`
+* MSYS2: `pacman -S mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-ffmpeg` (UCRT64 shell)
 * FreeBSD: `pkg install pkgconf ffmpeg`; OpenBSD: `pkg_add ffmpeg`
 * Haiku: `pkgman install ffmpeg6_devel pkgconfig`
 
@@ -66,8 +66,8 @@ versión 2.3, demasiado antigua para algunas gramáticas; pon el de Homebrew pri
 Usa **MSYS2** (https://www.msys2.org/) con la cadena de herramientas **MinGW-w64**, el mismo entorno que
 documentan las propias herramientas; las herramientas no admiten MSVC (necesitan `getopt_long`, etc.).
 
-1. En una shell *MinGW64* de MSYS2:
-   `pacman -S git make mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake bison flex m4 mingw-w64-x86_64-readline`
+1. En una shell *UCRT64* de MSYS2 (MSYS2 está retirando *MinGW64*; las versiones publicadas usan UCRT64):
+   `pacman -S git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake bison flex m4 mingw-w64-ucrt-x86_64-readline`
 2. A partir de ahí todo funciona como en Linux: `make bootstrap && make build` (la interfaz Makefile necesita
    los `sh`, `awk` y `sed` que proporciona MSYS2).
 3. Interfaz CMake desde esa shell: `cmake -G "MSYS Makefiles" -S . -B build` (o

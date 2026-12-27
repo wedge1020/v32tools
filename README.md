@@ -18,7 +18,7 @@ through either a `Makefile` or `cmake`.
 | v32lua | Lua-subset translator                             | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
 | v32cxx | C++-subset transpiler (`v32c++`, `v32c`)          | Makefile, CMake | cc (flex, bison to regenerate its committed parser) |
 | V32BASIC | QBasic-style BASIC to C translator (for v32cc)  | Makefile, CMake | cc                         |
-| v32cs  | C#-subset to C translator (for v32cc)             | Makefile, CMake | cc                         |
+| v32csharp  | C#-subset to C translator (for v32cc)             | Makefile, CMake | cc                         |
 | v32io  | v32io / v32dev libraries, manuals, demos          | Makefile, CMake | (none; demos need DevTools)|
 | MEDIAtoVIRCON | media converter (images, sounds)     | Makefile, CMake | cc, pkg-config, FFmpeg |
 
@@ -35,7 +35,7 @@ The  list (and  the order  tools  are processed  in) lives  in one  file,
 
 ```sh
 git clone <this repo> v32tools && cd v32tools
-make bootstrap            # git clone every tool in tools.list
+make bootstrap            # git clone every tool in tools.list (a submodule: git submodule update --init)
 make doctor               # what is missing on this host?
 make                      # = make help
 make build                # build everything

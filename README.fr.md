@@ -17,7 +17,7 @@ BSD, macOS et Windows (MSYS2/MinGW), au moyen d'un `Makefile` ou de `cmake`.
 | v32lua | traducteur d'un sous-ensemble de Lua              | Makefile, CMake | cc (flex, bison pour régénérer son analyseur syntaxique versionné) |
 | v32cxx | transpileur d'un sous-ensemble de C++ (`v32c++`, `v32c`) | Makefile, CMake | cc (flex, bison pour régénérer son analyseur syntaxique versionné) |
 | V32BASIC | traducteur de BASIC à la QBasic vers C (pour v32cc) | Makefile, CMake | cc                     |
-| v32cs  | traducteur d'un sous-ensemble de C# vers C (pour v32cc) | Makefile, CMake | cc                   |
+| v32csharp  | traducteur d'un sous-ensemble de C# vers C (pour v32cc) | Makefile, CMake | cc                   |
 | v32io  | bibliothèques v32io / v32dev, manuels, démos      | Makefile, CMake | (aucun ; les démos nécessitent les DevTools)|
 | MEDIAtoVIRCON | convertisseur de médias (images, sons)     | Makefile, CMake | cc, pkg-config, FFmpeg |
 
@@ -33,7 +33,7 @@ La liste (et l'ordre dans lequel les outils sont traités) se trouve dans un seu
 
 ```sh
 git clone <this repo> v32tools && cd v32tools
-make bootstrap            # git clone every tool in tools.list
+make bootstrap            # git clone every tool in tools.list (a submodule: git submodule update --init)
 make doctor               # what is missing on this host?
 make                      # = make help
 make build                # build everything

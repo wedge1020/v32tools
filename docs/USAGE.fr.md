@@ -56,7 +56,8 @@ Autres commandes :
 
 * `make bootstrap [TOOLS=...]` : fait un `git clone` de chaque outil dont le répertoire est vide (utilise la
   colonne d'URL de `tools.list` ; `V32T_URL_<name>=...` en remplace une, `V32T_BRANCH_<name>` choisit une branche).
-  Les répertoires existants ne sont pas touchés. `tools/` est ignoré par ce dépôt : faites vos commits et vos push dans chaque outil.
+  Les répertoires existants ne sont pas touchés. Un outil enregistré comme sous-module git de ce dépôt est
+  initialisé (`git submodule update --init`) au lieu d'être cloné. Les autres clones de `tools/` sont ignorés par ce dépôt : faites vos commits et vos push dans chaque outil.
 * Une entrée résiduelle de `.gitmodules` (un sous-module supprimé à la main) est ignorée avec un avertissement ;
   supprimez-la avec `git config -f .gitmodules --remove-section submodule.tools/NAME` et faites un commit.
 * `make update [TOOLS=...]` : `git pull --ff-only` dans le clone de chaque outil.
@@ -106,8 +107,8 @@ Cibles : `v32t-<step>` pour tous les outils sélectionnés (`v32t-build` est la 
 
 | étape        | backend Makefile (cibles propres à l'outil)                              | backend CMake |
 |--------------|--------------------------------------------------------------------------|---------------|
-| `install`    | v32as `~/bin` + `~/man` ; v32opt/v32sim/v32lua/v32cxx `~/bin` (v32sim aussi `~/share/v32sim`) ; v32cc `~/.local/lib/v32cc` lié depuis `~/bin` ; v32io = `sysinstall` ; MEDIAtoVIRCON `~/bin` + `~/man` ; V32BASIC `~/bin` + `~/man`, son environnement d'exécution dans `~/share/V32BASIC/lib` ; v32cs `~/bin` + `~/man`, son environnement d'exécution et sa bibliothèque C# dans `~/share/v32cs/lib`; v32emu `~/bin`, ses données dans `~/.local/lib/v32emu` | `<USER_PREFIX>/bin`, `/share/man`, ... |
-| `sysinstall` | `/usr/local/bin`, `/usr/local/share/man` ; v32cc, v32lua, v32cxx, v32io, V32BASIC et v32cs placent aussi en-têtes/bibliothèques/documentation sous `<prefix>/Vircon32/v32tools/...` (V32BASIC : son environnement d'exécution dans `include/V32BASIC` ; v32cs : dans `include/v32cs`) | même organisation sous `PREFIX` |
+| `install`    | v32as `~/bin` + `~/man` ; v32opt/v32sim/v32lua/v32cxx `~/bin` (v32sim aussi `~/share/v32sim`) ; v32cc `~/.local/lib/v32cc` lié depuis `~/bin` ; v32io = `sysinstall` ; MEDIAtoVIRCON `~/bin` + `~/man` ; V32BASIC `~/bin` + `~/man`, son environnement d'exécution dans `~/share/V32BASIC/lib` ; v32csharp `~/bin` + `~/man`, son environnement d'exécution et sa bibliothèque C# dans `~/share/v32csharp/lib`; v32emu `~/bin`, ses données dans `~/.local/lib/v32emu` | `<USER_PREFIX>/bin`, `/share/man`, ... |
+| `sysinstall` | `/usr/local/bin`, `/usr/local/share/man` ; v32cc, v32lua, v32cxx, v32io, V32BASIC et v32csharp placent aussi en-têtes/bibliothèques/documentation sous `<prefix>/Vircon32/v32tools/...` (V32BASIC : son environnement d'exécution dans `include/V32BASIC` ; v32csharp : dans `include/v32csharp`) | même organisation sous `PREFIX` |
 
 L'`install` par utilisateur de chaque outil crée `~/bin` s'il n'existe pas (avant leurs instantanés
 20261126-dev, v32opt, v32lua et v32sim étaient au contraire ignorés dans ce cas).
@@ -117,7 +118,7 @@ L'`install` par utilisateur de chaque outil crée `~/bin` s'il n'existe pas (ava
 * MEDIAtoVIRCON : `ALIASES="PNGtoVTEX WAVtoVSND"` choisit les alias `<FMT>toVTEX` / `<FMT>toVSND` (backend Makefile ; `ALIASES=` pour aucun).
 * v32io : `COMPONENTS=v32io|v32dev|both` (installation système).
 * tous les outils : `DEST_LANG=en|es|fr` pour la langue de la documentation (aussi `all` pour v32cxx, v32sim et v32io).
-  v32as, v32cc, V32BASIC et v32cs installent le README, le manuel de l'utilisateur et les pages de manuel de la section 1 traduits sous
+  v32as, v32cc, V32BASIC et v32csharp installent le README, le manuel de l'utilisateur et les pages de manuel de la section 1 traduits sous
   les noms habituels ; leurs autres pages de manuel (sections 3 et 7) et leurs notes de conception n'existent qu'en anglais.
   Le `DEST_LANG` de v32sim choisit la page de manuel installée ; son manuel de l'utilisateur est livré dans les zips des versions publiées.
 * v32cc, v32sim : `V32SIM_HOME`, `V32AS`, ... pour leurs suites de tests ; avec cette organisation, leurs valeurs par défaut
@@ -125,7 +126,7 @@ L'`install` par utilisateur de chaque outil crée `~/bin` s'il n'existe pas (ava
 * V32BASIC : `V32CC`, `V32AS`, `V32SIM` pour sa suite de tests ; sinon il utilise ceux du `PATH`, puis les
   compilations de ses voisins `tools/v32cc`, `tools/v32as` et `tools/v32sim` (avec les deux backends). Son `test`
   se contente de traduire les programmes en C quand l'un d'eux (ou python3) manque ; son `check` a besoin de tous.
-* v32cs : comme V32BASIC (`V32CC`, `V32AS`, `V32SIM`, les compilations voisines, `test` par rapport à `check`). Il nécessite v32cc 20261217-dev ou plus récent (`--hosted`, `--long-long=64`).
+* v32csharp : comme V32BASIC (`V32CC`, `V32AS`, `V32SIM`, les compilations voisines, `test` par rapport à `check`). Il nécessite v32cc 20261217-dev ou plus récent (`--hosted`, `--long-long=64`).
 * v32emu : `SDL3=PREFIX` pour une SDL3 que pkg-config ne trouve pas. Son `test` est court ; `V32SIM` désigne par défaut l'outil d'à côté. La version web et l'IDE sont des cibles de son propre Makefile (`make -C tools/v32emu web ide`), dont les valeurs par défaut trouvent ici les autres outils ; elles ont besoin d'Emscripten.
 
 ### Installations préparées et outils qui ignorent `PREFIX`/`DESTDIR`
