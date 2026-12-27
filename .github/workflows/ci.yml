@@ -1,8 +1,10 @@
 name: Build All Tools
 
 # Builds every tool in tools.list through the meta front ends, the way a user
-# would after `make bootstrap`. The tools are cloned by `make bootstrap`
-# from the URLs in tools.list.
+# would after `make bootstrap`. Tools that are git submodules of v32tools come
+# with the checkout, at the commits v32tools records; `make bootstrap` clones
+# the others from the URLs in tools.list. (A submodule must use the same
+# object format as v32tools, SHA-1: see MIGRATION-SHA1.md for v32csharp and v32emu.)
 on:
   workflow_dispatch:
   push:
@@ -38,6 +40,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Host packages (Linux)
         if: runner.os == 'Linux'
