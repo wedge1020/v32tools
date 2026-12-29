@@ -78,3 +78,6 @@ as before; copy `DevelopmentTools/Data/*` next to them.)
 
 - [bsd/](bsd/README.md): OpenBSD, FreeBSD and NetBSD support for the official emulator and DevTools.
   It applies together with this one in either order (`patch -p0` for that one, `patch -p1` for this).
+- [tiled2vircon/](tiled2vircon/README.md): the official `tiled2vircon` reads maps whose Tile Layer Format is Base64 or XML,
+  and stops with an error for the formats it cannot read, instead of writing a wrong `.vmap` (`patch -p0`).
+  It touches no file of the other two.

@@ -119,6 +119,18 @@ cd ComputerSoftware && patch -p0 < /path/to/v32tools/patches/bsd/bsd-support.dif
 cmake -S DesktopEmulator -B build-emu && cmake --build build-emu -j4
 ```
 
+## tiled2vircon with maps that are not CSV
+
+The stock `tiled2vircon` reads a map only if its *Tile Layer Format* in Tiled is CSV; for Base64 it
+writes a wrong `.vmap` and reports success.
+[patches/tiled2vircon/tiled2vircon-formats.diff](patches/tiled2vircon/README.md) adds Base64 (uncompressed)
+and XML, and makes the formats it cannot read an error. It is meant for upstream; the README explains it in
+detail.
+
+```sh
+cd ComputerSoftware && patch -p0 < /path/to/v32tools/patches/tiled2vircon/tiled2vircon-formats.diff
+```
+
 ## Layout
 
 ```
@@ -131,7 +143,8 @@ scripts/              POSIX sh helpers: v32t-run.sh (the make front end's driver
                       add-tool, import, flex, doctor; v32t-checki18n.py (make i18ncheck)
 deps/                 vendored third-party sources (flex 2.6.4 release tarball)
 patches/              devtools-no-sdl2.diff: build the official DevTools without SDL2;
-                      bsd/: OpenBSD / FreeBSD / NetBSD support for the official emulator and DevTools
+                      bsd/: OpenBSD / FreeBSD / NetBSD support for the official emulator and DevTools;
+                      tiled2vircon/: tiled2vircon reads Base64 and XML maps
 tools/<name>/         the tools (git clones, ignored here)
 build/                everything this repository builds itself (ignored by git)
 ```

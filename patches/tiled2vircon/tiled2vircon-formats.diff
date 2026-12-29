@@ -1,0 +1,215 @@
+--- DevelopmentTools/Tiled2Vircon/Tiled2Vircon.cpp.orig
++++ DevelopmentTools/Tiled2Vircon/Tiled2Vircon.cpp
+@@ -9,6 +9,8 @@
+     #include <fstream>          // [ C++ STL ] File streams
+     #include <sstream>          // [ C++ STL ] String streams
+     #include <vector>           // [ C++ STL ] Vectors
++    #include <cctype>           // [ ANSI C ] Character types
++    #include <cstdint>          // [ ANSI C ] Integer types
+     
+     // include TinyXML2 headers
+     #include <tinyxml2.h>       // [ TinyXML2 ] Main header
+@@ -95,6 +97,152 @@
+ 
+ 
+ // =============================================================================
++//      READING TILE DATA
++// =============================================================================
++
++
++// Tiled can save the tiles in a layer in several formats. The user
++// chooses one for the whole map: "Tile Layer Format" in Map Properties.
++// All functions in this section produce the same: the list of tile IDs
++// just as Tiled stores them, by rows from the top left of the map
++
++
++// format "CSV": numbers in text form, separated by commas
++vector< uint32_t > ReadTilesFromCSV( const string& TilesText )
++{
++    vector< uint32_t > TileIDs;
++    
++    // using a stringstream to make it easier
++    stringstream TilesStream( TilesText );
++    
++    while( TilesStream )
++    {
++        // get next number using comma as delimiter
++        string ValueText;
++        if( !getline( TilesStream, ValueText, ',' ) ) break;
++        
++        // convert number string to integer
++        TileIDs.push_back( atoi( ValueText.c_str() ) );
++    }
++    
++    return TileIDs;
++}
++
++// -----------------------------------------------------------------------------
++
++// format "Base64 (uncompressed)": every tile ID is an integer of
++// 4 bytes in little endian, and all those bytes are encoded together
++// as Base64 text (every character of the text provides 6 bits)
++vector< uint32_t > ReadTilesFromBase64( const string& TilesText )
++{
++    const string Base64Digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
++    
++    // STEP 1: convert the text to bytes
++    vector< uint8_t > Bytes;
++    uint32_t PendingBits = 0;
++    int NumberOfPendingBits = 0;
++    
++    for( char Character: TilesText )
++    {
++        // Tiled places line breaks and spaces around the text
++        if( isspace( (unsigned char)Character ) )
++          continue;
++        
++        // this character marks the end of the data
++        if( Character == '=' )
++          break;
++        
++        size_t Digit = Base64Digits.find( Character );
++        
++        if( Digit == string::npos )
++          throw runtime_error( "Layer data is not valid Base64 text" );
++        
++        // add the new 6 bits after the ones we had
++        PendingBits = (PendingBits << 6) | (uint32_t)Digit;
++        NumberOfPendingBits += 6;
++        
++        // extract a byte as soon as we can complete it
++        if( NumberOfPendingBits >= 8 )
++        {
++            NumberOfPendingBits -= 8;
++            Bytes.push_back( (PendingBits >> NumberOfPendingBits) & 0xFF );
++        }
++    }
++    
++    if( (Bytes.size() % 4) != 0 )
++      throw runtime_error( "Layer data in Base64 is incomplete: tiles need 4 bytes each" );
++    
++    // STEP 2: group the bytes into tile IDs
++    vector< uint32_t > TileIDs;
++    
++    for( size_t i = 0; i < Bytes.size(); i += 4 )
++      TileIDs.push_back
++      (
++          (uint32_t)Bytes[ i ]
++        | (uint32_t)Bytes[ i+1 ] << 8
++        | (uint32_t)Bytes[ i+2 ] << 16
++        | (uint32_t)Bytes[ i+3 ] << 24
++      );
++    
++    return TileIDs;
++}
++
++// -----------------------------------------------------------------------------
++
++// format "XML" (deprecated in Tiled): one <tile> element for each tile
++vector< uint32_t > ReadTilesFromXML( XMLElement* TileData )
++{
++    vector< uint32_t > TileIDs;
++    XMLElement* Tile = TileData->FirstChildElement( "tile" );
++    
++    while( Tile != nullptr )
++    {
++        // for empty tiles the ID is not written
++        TileIDs.push_back( Tile->UnsignedAttribute( "gid", 0 ) );
++        Tile = Tile->NextSiblingElement( "tile" );
++    }
++    
++    return TileIDs;
++}
++
++// -----------------------------------------------------------------------------
++
++// identifies the format used in a <data> element, and reads its tiles
++vector< uint32_t > ReadTiles( XMLElement* TileData )
++{
++    // infinite maps divide their layers in <chunk> elements
++    if( TileData->FirstChildElement( "chunk" ) )
++      throw runtime_error( "Infinite maps are not supported. In Tiled, disable 'Infinite' in Map Properties" );
++    
++    // the format is given by these 2 attributes; any of them can be missing
++    const char* Attribute = TileData->Attribute( "encoding" );
++    string Encoding = (Attribute? Attribute : "");
++    
++    Attribute = TileData->Attribute( "compression" );
++    string Compression = (Attribute? Attribute : "");
++    
++    if( Encoding.empty() )
++      return ReadTilesFromXML( TileData );
++    
++    // from here on, tiles are stored as text
++    const char* Text = TileData->GetText();
++    string TilesText = (Text? Text : "");
++    
++    if( Encoding == "csv" )
++      return ReadTilesFromCSV( TilesText );
++    
++    if( Encoding == "base64" && Compression.empty() )
++      return ReadTilesFromBase64( TilesText );
++    
++    // report any other formats, instead of producing wrong tiles
++    string FormatName = Encoding + (Compression.empty()? "" : ", " + Compression);
++    
++    throw runtime_error( string("Tile Layer Format (") + FormatName + ") is not supported. In Tiled, "
++      + "go to Map Properties and set Tile Layer Format to CSV or Base64 (uncompressed)" );
++}
++
++
++// =============================================================================
+ //      AUXILIARY FUNCTIONS
+ // =============================================================================
+ 
+@@ -288,6 +436,11 @@
+             
+             cout << "Saving layer \"" << FilePath << "\"" << endl;
+             
++            // read all tiles in the layer. Do this before creating the
++            // file, so that an error will not leave an invalid file
++            XMLElement* TileData = GetRequiredElement( MapLayer, "data" );
++            vector< uint32_t > TileIDs = ReadTiles( TileData );
++            
+             // create a file with that name
+             ofstream OutputFile;
+             OpenOutputFile( OutputFile, FilePath, ios_base::binary | ios_base::trunc );
+@@ -296,35 +449,19 @@
+               throw runtime_error( "Cannot open output file" );
+               
+             // now transfer the actual tile data
+-            XMLElement* TileData = GetRequiredElement( MapLayer, "data" );
+-            string TilesText = TileData->GetText();
+-            
+-            // load all tile positions as a CSV
+-            // using a stringstream to make it easier
+-            stringstream TilesStream( TilesText );
+-            int NumberOfTiles = 0;
+-            
+-            while( TilesStream )
++            for( uint32_t Number: TileIDs )
+             {
+-                // get next number using comma as delimiter
+-                string ValueText;
+-                if( !getline( TilesStream, ValueText, ',' ) ) break;
+-                
+-                // convert number string to integer
+-                uint32_t Number = atoi( ValueText.c_str() );
+-                
+                 // save the tile value normalized to the first id
+                 if( (int)Number < FirstTileID )
+                   Number = FirstTileID;
+                 
+                 Number -= FirstTileID;
+                 OutputFile.write( (char*)(&Number), 4 );
+-                
+-                // count the tiles
+-                NumberOfTiles++;
+             }
+             
+             // check that we have obtained the correct number of tiles
++            int NumberOfTiles = TileIDs.size();
++            
+             if( NumberOfTiles != (MapWidth * MapHeight) )
+               cout << "Warning: Expected " << MapWidth << "x" << MapHeight << " tiles (total "
+                    << MapWidth * MapHeight << "), found " << NumberOfTiles << endl;
