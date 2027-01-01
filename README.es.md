@@ -63,13 +63,24 @@ el `deps/flex-2.6.4.tar.gz` incluido en el repositorio se compila automáticamen
 
 ## Versiones publicadas
 
-Cada herramienta publica sus propios zips precompilados (Windows, macOS, Linux, Raspberry Pi; OpenBSD
-y Haiku cuando esas compilaciones salen bien) desde su flujo de trabajo "Generate Global Binaries";
-todos se descomprimen en una única carpeta `Vircon32/v32tools`. El
-`.github/workflows/release-builds.yml` de este repositorio crea un paquete de código fuente,
-`v32tools-YYYYMMDD-src.zip`, con v32tools y las fuentes de cada herramienta en sus commits actuales, y
-`.github/workflows/ci.yml` compila todo en Linux, macOS y Windows (MSYS2) en cada push. `make archive`
-guarda una instantánea solo de este repositorio como `../v32tools-project-YYYYMMDD.zip`.
+Las [versiones publicadas](https://github.com/wedge1020/v32tools/releases) tienen un zip por plataforma con
+todas las herramientas, `v32tools-YYYYMMDD-<os>-<arch>.zip` (Windows, macOS, Linux, Raspberry Pi; OpenBSD y
+Haiku con las herramientas que se compilan allí). Descomprímelo en tu carpeta `Vircon32` y añade
+`Vircon32/v32tools` a tu `PATH`. `v32tools-YYYYMMDD-src.zip` tiene v32tools y las fuentes de cada herramienta.
+
+Los crea `.github/workflows/release-builds.yml`. No compila nada: reúne los zips que cada herramienta publica
+desde su propio flujo de trabajo "Generate Global Binaries", así que primero se publican las herramientas.
+Para crear el zip de una plataforma en tu propio ordenador, por ejemplo cuando GitHub no tenía un Mac, y
+añadirlo a la versión publicada:
+
+```sh
+make release-build        # this system's zip, in build/dist; what has no published zip is built here
+make release-upload
+```
+
+Consulta [docs/USAGE.es.md](docs/USAGE.es.md). `.github/workflows/ci.yml` compila todo en Linux, macOS y
+Windows (MSYS2) en cada push, y `make archive` guarda una instantánea solo de este repositorio como
+`../v32tools-project-YYYYMMDD.zip`.
 
 ## Documentación
 
@@ -132,7 +143,7 @@ tools.list            the manifest: tools, build order, host dependencies, git U
 Makefile              make front end (GNU make)
 CMakeLists.txt        CMake front end
 cmake/                manifest reader + the CMake driver script (v32t-run.cmake)
-.github/              CI (build every tool) and the source-bundle release workflow
+.github/              CI (build every tool) and the release workflow (one zip per platform, and the sources)
 scripts/              POSIX sh helpers: v32t-run.sh (the make front end's driver), bootstrap,
                       add-tool, import, flex, doctor; v32t-checki18n.py (make i18ncheck)
 deps/                 vendored third-party sources (flex 2.6.4 release tarball)

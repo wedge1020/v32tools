@@ -1,10 +1,27 @@
-name: Source Bundle
+name: Release Bundles
 
-# One zip with v32tools AND the sources of every tool at the commits the
-# tool repositories hold (for a tool that is a submodule: the commit v32tools
-# records), for people who want everything without git. The tools'
-# binary releases come from each tool's own "Generate Global Binaries"
-# workflow; this one only bundles sources and links to those.
+# The v32tools release page, with everything in one place:
+#
+#   v32tools-STAMP-<os>-<arch>.zip   every tool's programs and the files they
+#       need, one zip per platform. Nothing is compiled here: these are the
+#       tools' own zips, from the "Generate Global Binaries" workflow of each,
+#       downloaded, checked and merged by scripts/v32t-bundle.sh.
+#   v32tools-STAMP-src.zip   v32tools AND the sources of every tool at the
+#       commits the tool repositories hold (for a tool that is a submodule:
+#       the commit v32tools records), for people who want it without git.
+#
+# So the tools are released first, and this runs last. A release run wants a
+# PUBLISHED release v<VERSION> of every tool, VERSION being the one in the
+# tool's sources now (a draft does not count: nobody else can download from
+# it). If one has none, or anything else goes wrong, the release is made with
+# what there is, always as a draft, and its text begins with what is missing:
+# publish that tool, and run this again. A test run takes the latest release
+# instead, or goes without the tool, and says so.
+#
+# A platform that a published release has no zip for is not an error: the
+# tool is left out of that platform's zip, and the release page says so. To
+# fill such a gap later, on a computer of that kind: `make release-build` and
+# `make release-upload` (docs/USAGE.md).
 on:
   workflow_dispatch:
     inputs:
@@ -19,6 +36,16 @@ on:
         type: string
         required: false
         default: ''
+      skip_tools:
+        description: 'Tools to leave out of the platform zips (comma separated), e.g. one not released yet'
+        type: string
+        required: false
+        default: ''
+      with_macos:
+        description: 'Also try the macOS zips on Macs. The release does not wait for that, and has the zips either way'
+        type: boolean
+        required: false
+        default: true
       publish_release:
         description: 'Release runs only: publish at once instead of leaving a draft'
         type: boolean
@@ -30,7 +57,7 @@ permissions:
 
 jobs:
   bundle:
-    name: Bundle Sources
+    name: Bundle Binaries and Sources
     runs-on: ubuntu-latest
     outputs:
       stamp: ${{ steps.stamp.outputs.stamp }}
@@ -55,25 +82,38 @@ jobs:
           case "$S" in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;; *) echo "::error::stamp '$S' is not YYYYMMDD"; exit 1 ;; esac
           echo "stamp=$S" >> "$GITHUB_OUTPUT"
 
-      # TOOLS.md: every tool's commit and version (read from its version macro),
-      # used both inside the zip and as part of the release text.
+      # Writes the platform zips and BINARIES.md (the table for the release text).
+      # Writes PROBLEMS.txt too: what makes a release a draft.
+      - name: Merge the tools' zips, per platform
+        shell: bash
+        env:
+          SKIP_TOOLS: ${{ inputs.skip_tools }}
+          STAMP: ${{ steps.stamp.outputs.stamp }}${{ inputs.build_type == 'test' && '-test' || '' }}
+        run: |
+          scripts/v32t-bundle.sh ${{ inputs.build_type == 'release' && '--strict --partial' || '' }} --stamp "$STAMP" --skip "$SKIP_TOOLS" platforms ||
+            { echo "::error::the merge stopped early"; echo "- merging the tools' zips stopped early: see the run in Actions" >> platforms/PROBLEMS.txt; touch platforms/BINARIES.md; }
+          cat platforms/BINARIES.md >> "$GITHUB_STEP_SUMMARY"
+
+      # TOOLS.md: every tool's commit and version (read from its sources),
+      # used both inside the source zip and as part of the release text.
       - name: Tool manifest
         shell: bash
         run: |
+          ROOT=$PWD; . scripts/lib.sh
           {
             echo "| tool | version | commit |"
             echo "| --- | --- | --- |"
             for t in $(awk '!/^[ \t]*(#|$)/ { print $1 }' tools.list); do
               d=tools/$t
               [ -d "$d" ] || continue
-              v=$(grep -rhoE '^#define[[:space:]]+([A-Z0-9]+_)?VERSION[[:space:]]+"[^"]+"' "$d/inc" "$d/host/version.h" 2>/dev/null | head -n1 | sed 's/.*"\(.*\)"/\1/')
+              v=$(tool_version "$t")
               c=$(git -C "$d" rev-parse --short HEAD 2>/dev/null || echo -)
               echo "| [$t](https://github.com/wedge1020/$t/releases) | ${v:--} | \`$c\` |"
             done
           } > TOOLS.md
           cat TOOLS.md
 
-      - name: Create the bundle
+      - name: Create the source bundle
         shell: bash
         run: |
           S=${{ steps.stamp.outputs.stamp }}
@@ -96,12 +136,77 @@ jobs:
           path: |
             ${{ env.ZIP }}
             TOOLS.md
+            platforms/
           retention-days: ${{ inputs.build_type == 'test' && 2 || 0 }}
+
+  # The unpacked zips on real systems: every program starts and is the version
+  # it should be, and the compilers find each other in the one folder.
+  check:
+    name: Check (${{ matrix.target }})
+    needs: bundle
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x86_64, runner: ubuntu-latest }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm }
+          - { target: windows-x86_64, runner: windows-latest }
+          - { target: windows-arm64, runner: windows-11-arm }
+    steps:
+      # the scripts as they are: Git for Windows would give them CR LF line ends
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: v32tools-bundle
+          path: artifacts
+      - name: Unpack and try
+        shell: bash
+        run: |
+          mkdir unpacked
+          unzip -q artifacts/platforms/v32tools-*-${{ matrix.target }}.zip -d unpacked
+          scripts/v32t-bundle-check.sh unpacked/v32tools
+
+  # Apart, and not waited for by the release: GitHub does not always have a Mac.
+  check-macos:
+    name: Check (${{ matrix.target }})
+    needs: bundle
+    if: inputs.with_macos
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: macos-arm64, runner: macos-latest }
+          - { target: macos-x86_64, runner: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: v32tools-bundle
+          path: artifacts
+      - name: GNU readline for v32sim
+        run: brew install readline
+      - name: Unpack and try
+        shell: bash
+        run: |
+          mkdir unpacked
+          unzip -q artifacts/platforms/v32tools-*-${{ matrix.target }}.zip -d unpacked
+          scripts/v32t-bundle-check.sh unpacked/v32tools
 
   release:
     name: ${{ inputs.publish_release && 'Publish Release' || 'Create Draft Release' }}
-    needs: bundle
-    if: inputs.build_type == 'release'
+    # also when a check failed: a draft then
+    needs: [bundle, check]
+    if: ${{ !cancelled() && inputs.build_type == 'release' && needs.bundle.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -116,19 +221,47 @@ jobs:
           name: v32tools-bundle
           path: artifacts
       - name: Checksums and release text
+        id: text
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          problems=artifacts/platforms/PROBLEMS.txt
+          [ "${{ needs.check.result }}" = success ] || echo "- a check of the platform zips failed: see the run in Actions" >> $problems
+          # Where the tag goes: at the commit that was built. But GitHub refuses that to this token (403) when the default branch has other workflow files
+          # by now, pushed while this ran. Then it goes to the last commit there: the same program, if only .github/ and texts are different
+          target=$GITHUB_SHA
+          CHANGED=$(for c in "$GITHUB_SHA...$BRANCH" "$BRANCH...$GITHUB_SHA"; do gh api "repos/$GITHUB_REPOSITORY/compare/$c" --jq '.files[].filename' || true; done)
+          if grep -q '^\.github/workflows/' <<< "$CHANGED"; then
+            target=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BRANCH" --jq .sha)
+            echo "::warning::the workflow files on $BRANCH have changed since this run began: the tag goes to $target, not to $GITHUB_SHA"
+            if grep -v -e '^\.github/' -e '\.md$' -e '^$' <<< "$CHANGED"; then
+              echo "- the tag would be at a newer commit ($target) than the packages were built from ($GITHUB_SHA), and the sources are different" >> $problems
+            fi
+          fi
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          if [ -s $problems ]; then echo "complete=false" >> "$GITHUB_OUTPUT"; else echo "complete=true" >> "$GITHUB_OUTPUT"; fi
           [ -f .github/release-notes.md ] || { echo "::error::.github/release-notes.md is missing"; exit 1; }
+          for z in artifacts/platforms/*.zip; do [ ! -f "$z" ] || mv "$z" artifacts/; done
           (cd artifacts && sha256sum -- *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          sed "s|@STAMP@|${STAMP}|g" .github/release-notes.md > release-notes.md
-          { echo; echo "## Tools in this bundle"; echo; cat artifacts/TOOLS.md; } >> release-notes.md
+          if [ -s $problems ]; then
+            { echo "> [!WARNING]"; echo "> This release is not complete (take this note out before you publish it):"; sed 's/^/> /' $problems; echo; } > release-notes.md
+          else : > release-notes.md; fi
+          sed "s|@STAMP@|${STAMP}|g" .github/release-notes.md >> release-notes.md
+          # (`make release-upload` finds the table by the two marks around it)
+          {
+            echo; echo "## The platform zips"; echo
+            echo "<!-- binaries -->"; cat artifacts/platforms/BINARIES.md; echo "<!-- /binaries -->"
+            echo; echo "## Tools in the source bundle"; echo; cat artifacts/TOOLS.md
+          } >> release-notes.md
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.STAMP }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ steps.text.outputs.target }}
           name: "v32tools ${{ env.STAMP }}"
           body_path: release-notes.md
-          draft: ${{ !inputs.publish_release }}
+          draft: ${{ !inputs.publish_release || steps.text.outputs.complete != 'true' }}
           fail_on_unmatched_files: true
           files: |
             artifacts/*.zip

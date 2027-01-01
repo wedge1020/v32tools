@@ -70,6 +70,8 @@ Autres commandes :
 * `make archive [ARCHDATE=YYYYMMDD]` : un instantané de ce dépôt (sans les sources des outils) sous le nom
   `../v32tools-project-YYYYMMDD.zip`, daté du jour par défaut. Chaque outil a son propre `make archive`
   (`../<tool>-project-YYYYMMDD.zip`, daté d'après sa version) et `make version VERSION=YYYYMMDD-status`.
+  Il copie aussi dans `../` les zips de plateforme de cette date (ou de `STAMP=`) que `make release-build` a laissés dans `build/dist`.
+* `make release-build`, `make release-upload` : voir « Zips de publication sur votre propre ordinateur » plus bas.
 * `make doctor` : quels programmes de l'hôte existent ; ce qui manque à chaque outil.
 * `make i18ncheck` : vérifie que les pages espagnoles et françaises de ce dépôt (`README.es.md`,
   `docs/USAGE.fr.md` ...) conservent la ligne de langues, les titres et les blocs de code des pages anglaises (nécessite python3).
@@ -143,6 +145,39 @@ Les outils au backend Makefile se compilent **dans leur arborescence de sources*
 le `.gitignore` de chaque outil tient cela hors de git. Les outils au backend CMake se compilent dans
 `build/cmake/<tool>` (interface Make) ou dans `<your build dir>/cmake/<tool>` (interface CMake). Un outil
 compilé des deux façons garde deux arborescences indépendantes ; `distclean` supprime celle du backend sélectionné.
+
+## Zips de publication sur votre propre ordinateur
+
+`make release-build` crée la même chose que le workflow de publication, avec le même script : un zip avec les
+programmes de tous les outils, `build/dist/v32tools-YYYYMMDD-<os>-<arch>.zip`. Lancez d'abord
+`make bootstrap` (ou `make update`) : les versions présentes dans `tools/` décident des publications utilisées. Par
+exemple, si GitHub n'avait pas de Mac et que des zips macOS manquent, sur un Mac :
+
+```sh
+make release-build         # published zips, and what has none is built here; then tried out
+make release-upload        # into the v32tools release on GitHub; asks first
+```
+
+| variable   | par défaut | effet |
+|------------|------------|-------|
+| `BUILD`    | `missing` | `missing` : compile les outils qui n'ont pas de zip publié pour ce système. `all` : les compile tous. `none` : aucun, ils sont laissés de côté |
+| `TARGET`   | ce système | d'autres plateformes, seulement avec des zips publiés : `TARGET="windows-x86_64 linux-arm64"`, ou `all` |
+| `ZIPS`     | vide      | un dossier de zips des outils faits ailleurs (`v32emu-VERSION-macos-arm64.zip` ...), utilisés avant ceux qui sont publiés |
+| `SKIP`     | vide      | outils à laisser de côté |
+| `STAMP`    | la date de `VERSION` | la date du nom, qui est aussi la version publiée (`v<STAMP>`) que cherche `release-upload` |
+| `MAC_ARCH` | celle de ce Mac | `x86_64` ou `arm64` : l'autre type de Mac. Pas pour v32sim ni MEDIAtoVIRCON, dont les bibliothèques Homebrew sont d'un seul type |
+| `FILES`    | tous ceux de `STAMP` dans `build/dist` | `release-upload` : ces zips seulement |
+
+* Chaque outil est compilé par son propre `make release-build`, qui lance aussi ses tests. Celui-ci compile une copie
+  de `tools/<nom>`, y compris les modifications non validées (il le signale) ; vos propres compilations ne changent
+  pas. Il faut ce que docs/PLATFORMS.fr.md indique pour cet outil.
+* v32emu prend les pages de son IDE dans le zip web de la version publiée,
+  s'il existe ; `WEBFILES=`, `WITHOUT_IDE=1` et `SDL3=` fonctionnent comme dans son docs/BUILD.md.
+* Les programmes compilés sous Linux ont besoin de la bibliothèque C de ce système ou d'une plus récente.
+* `make release-upload` a besoin de `gh`, le programme de GitHub, avec une session ouverte, et d'une version qui
+  existe déjà, même en brouillon. Il met aussi à jour `SHA256SUMS.txt` et le tableau de la page. `YES=1` : sans demander.
+* Cela ne complète que le zip de v32tools. Le zip de l'outil lui-même est dans `tools/<nom>/build/dist` :
+  `make -C tools/v32as release-upload` l'ajoute à la version publiée de l'outil.
 
 ## Compilations en parallèle
 

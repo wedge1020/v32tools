@@ -8,6 +8,15 @@ a tool never shows up in this repository's `git status`, and nothing is added tw
 repository does not record which commit of each tool it was tested with. The source bundle workflow
 lists the commits it packaged.
 
+## The platform zips are merged, not compiled
+
+`v32tools-YYYYMMDD-<os>-<arch>.zip` is made of the zips that the tools released, checked against their
+`SHA256SUMS.txt`. Compiling everything again here would mean a copy of every tool's release workflow
+(SDL3 inside v32emu, containers for the Raspberry Pi, virtual machines for OpenBSD and Haiku) to keep in step,
+and programs that differ from the ones the tools tested and published. The price: the tools have to be released
+first. `scripts/v32t-bundle.sh` has the details, and `make release-build` runs the same script; there, what a
+tool's release lacks for the computer's own platform can be built, by the tool's own `make release-build` (`scripts/v32t-package.sh`).
+
 ## One manifest, two front ends
 
 `tools.list` is read by `Makefile` (awk), `scripts/*.sh` and `cmake/V32ToolsManifest.cmake`. It is

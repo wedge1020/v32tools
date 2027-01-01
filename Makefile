@@ -25,9 +25,15 @@ BUILD_TYPE  ?= Release
 USER_PREFIX ?= $(HOME)
 JOBS        ?=
 FLEX        ?= auto
+# release-build, release-upload
+TARGET      ?=
+BUILD       ?= missing
+ZIPS        ?=
+STAMP       ?=
+FILES       ?=
 
 # (after the defaults: unexport on an undefined variable would define it, empty)
-unexport TOOLS SKIP BACKEND BUILD_TYPE USER_PREFIX JOBS ARCHIVE TOOL FORCE
+unexport TOOLS SKIP BACKEND BUILD_TYPE USER_PREFIX JOBS ARCHIVE TOOL FORCE TARGET BUILD ZIPS STAMP FILES
 
 comma := ,
 empty :=
@@ -104,7 +110,12 @@ help:
 #   make status      git state of every tool
 #   make import ARCHIVE=v32as-project.zip [TOOL=v32as]   unpack a snapshot into tools/
 #   make flex        build the vendored flex into build/deps (done automatically if needed)
-#   make archive     snapshot of this repository (not the tools) as ../v32tools-project-YYYYMMDD.zip
+#   make release-build   this system's v32tools-YYYYMMDD-<os>-<arch>.zip with every tool's programs, in
+#                    build/dist: the tools' published zips, and what has none is built here (BUILD=all:
+#                    everything, BUILD=none: nothing). TARGET="windows-x86_64 ..." or all: other systems
+#   make release-upload  put it into the release on GitHub, with its checksum (needs gh)
+#   make archive     snapshot of this repository (not the tools) as ../v32tools-project-YYYYMMDD.zip;
+#                    the zips that release-build made are copied there too
 #   make version     stamp the VERSION file (VERSION=YYYYMMDD-status to change it)
 #   make i18ncheck   check the Spanish and French pages of this repository against the English (python3)
 #
@@ -174,7 +185,8 @@ clean:
 
 # `make archive`: a snapshot of THIS repository (not the tools' sources: tools/<name>
 # are separate repositories with their own `make archive`) as ../v32tools-project-YYYYMMDD.zip,
-# YYYYMMDD being the date part of the version in the VERSION file.
+# YYYYMMDD being the date part of the version in the VERSION file. The platform zips of that date
+# (or of STAMP=) that `make release-build` has put in build/dist are copied beside it.
 # `make version` shows it; `make version VERSION=YYYYMMDD-status` (or V=) sets it.
 V32T_VERSION := $(shell head -n 1 VERSION 2>/dev/null)
 ifeq ($(origin VERSION),command line)
@@ -200,8 +212,24 @@ PYTHON ?= python3
 i18ncheck:
 	@$(PYTHON) -I scripts/v32t-checki18n.py
 
+# `make release-build`: the platform zips that .github/workflows/release-builds.yml makes, with the
+# same script (scripts/v32t-bundle.sh), e.g. when GitHub had no Mac; tried out before it is done.
+# `make release-upload`: into that release. See docs/USAGE.md, "Release zips on your own computer".
+V32T_STAMP = $(if $(STAMP),$(STAMP),$(ARCHDATE))
+.PHONY: release-build release-upload
+release-build:
+	@JOBS="$(JOBS)" scripts/v32t-bundle.sh --strict --check --build $(BUILD) --stamp $(V32T_STAMP) \
+	    $(if $(strip $(SKIP)),--skip "$(SKIP)") $(if $(ZIPS),--zips "$(ZIPS)") build/dist $(if $(filter all,$(TARGET)),,$(or $(subst $(comma),$(space),$(TARGET)),here))
+	@echo "in build/dist. Into the release v$(V32T_STAMP) on GitHub: make release-upload$(if $(STAMP), STAMP=$(STAMP))"
+release-upload:
+	@STAMP="$(V32T_STAMP)" scripts/v32t-release-upload.sh $(FILES)
+
 .PHONY: archive
 archive:
 	@rm -f *.zip *.patch ../v32tools-project.zip ../v32tools-project-[0-9]*.zip
 	@zip -qr $(SNAPSHOT) . -x '.git' '.git/*' 'build/*' 'tools/*/*' '*.zip' '*.patch' '*~' '.*.sw[op]'
 	@echo "wrote $(SNAPSHOT)"
+	@for z in build/dist/v32tools-$(V32T_STAMP)-*.zip; do \
+	    [ -f "$$z" ] || continue; n=$${z##*/}; \
+	    cp -p "$$z" "../$$n.part" && mv -f "../$$n.part" "../$$n" || exit 1; echo "copied ../$$n"; \
+	done

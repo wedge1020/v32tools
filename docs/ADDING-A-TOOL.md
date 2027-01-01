@@ -31,6 +31,25 @@ install for a Makefile that never mentions them.
 For the CMake backend: a normal `install()` and, for `uninstall`, an `uninstall` target (the existing
 tools already ship `cmake/cmake_uninstall.cmake.in`; copy that pattern). `BUILD_TESTING`/`ctest` for `test`.
 
+## What its release must look like
+
+The v32tools release merges the tools' own zips into one per platform (`scripts/v32t-bundle.sh`), so a
+tool in `tools.list` needs a published GitHub release:
+
+* tag `v<VERSION>`, the version being the one in the sources: `#define ..._VERSION "YYYYMMDD-status"` in
+  `inc/*.h` or `host/version.h`, or a `VERSION` file;
+* zips named `<name>-<VERSION>-<os>-<arch>.zip`, or one `<name>-<VERSION>.zip` for every system, and a
+  `SHA256SUMS.txt` that lists them (an unlisted zip is not seen);
+* in a zip, the layout of the `v32tools` folder: programs at the top, the rest in `include/<name>/`,
+  `library/<name>/`, `docs/<name>/`. If it also has files for `DevTools`, the layout of the `Vircon32` folder
+  (`v32tools/` and `DevTools/`), as v32io has. No file may have the name of another tool's (upper and lower
+  case count as the same), except `LICENSE`.
+
+For `make release-build` to make a missing zip on your own computer, give the tool a `release-build` rule of
+its own that writes that zip to `build/dist/`, as the other tools have (`scripts/release-build.sh` in any of
+them is a start). Add its program to the
+list in `scripts/v32t-bundle-check.sh` too.
+
 ## Giving a Make-only tool a CMake build (v32sim; v32as and v32cc have one)
 
 Nothing to change here. When `tools/v32as/CMakeLists.txt` appears (after you update the clone),

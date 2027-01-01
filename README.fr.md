@@ -63,12 +63,23 @@ prérequis (voir [docs/PLATFORMS.fr.md](docs/PLATFORMS.fr.md)). Si l'hôte n'a p
 
 ## Versions publiées
 
-Chaque outil publie ses propres zips précompilés (Windows, macOS, Linux, Raspberry Pi ; OpenBSD et
-Haiku quand ces compilations réussissent) depuis son workflow « Generate Global Binaries » ; ils se
-décompressent tous dans un même dossier `Vircon32/v32tools`. Le `.github/workflows/release-builds.yml`
-de ce dépôt crée une archive de sources, `v32tools-YYYYMMDD-src.zip`, avec v32tools et les sources de
-chaque outil à leurs commits actuels, et `.github/workflows/ci.yml` compile tout sous Linux, macOS et
-Windows (MSYS2) à chaque push. `make archive` enregistre un instantané de ce dépôt seul sous le nom
+Les [versions publiées](https://github.com/wedge1020/v32tools/releases) ont un zip par plateforme avec tous
+les outils, `v32tools-YYYYMMDD-<os>-<arch>.zip` (Windows, macOS, Linux, Raspberry Pi ; OpenBSD et Haiku avec
+les outils qui s'y compilent). Décompressez-le dans votre dossier `Vircon32` et ajoutez `Vircon32/v32tools` à
+votre `PATH`. `v32tools-YYYYMMDD-src.zip` contient v32tools et les sources de chaque outil.
+
+C'est `.github/workflows/release-builds.yml` qui les crée. Il ne compile rien : il réunit les zips que chaque
+outil publie depuis son propre workflow « Generate Global Binaries » ; les outils sont donc publiés d'abord.
+Pour créer le zip d'une plateforme sur votre propre ordinateur, par exemple quand GitHub n'avait pas de Mac,
+et l'ajouter à la version publiée :
+
+```sh
+make release-build        # this system's zip, in build/dist; what has no published zip is built here
+make release-upload
+```
+
+Voir [docs/USAGE.fr.md](docs/USAGE.fr.md). `.github/workflows/ci.yml` compile tout sous Linux, macOS et
+Windows (MSYS2) à chaque push, et `make archive` enregistre un instantané de ce dépôt seul sous le nom
 `../v32tools-project-YYYYMMDD.zip`.
 
 ## Documentation
@@ -134,7 +145,7 @@ tools.list            the manifest: tools, build order, host dependencies, git U
 Makefile              make front end (GNU make)
 CMakeLists.txt        CMake front end
 cmake/                manifest reader + the CMake driver script (v32t-run.cmake)
-.github/              CI (build every tool) and the source-bundle release workflow
+.github/              CI (build every tool) and the release workflow (one zip per platform, and the sources)
 scripts/              POSIX sh helpers: v32t-run.sh (the make front end's driver), bootstrap,
                       add-tool, import, flex, doctor; v32t-checki18n.py (make i18ncheck)
 deps/                 vendored third-party sources (flex 2.6.4 release tarball)
